@@ -184,10 +184,10 @@ tests/                vitest: finance functions, engine, bank validation, sheet 
                       and parity between answer-key functions and HyperFormula
 ```
 
-## Licensing note
+## License
 
-The spreadsheet engine, HyperFormula, is used under its free GPLv3 license (`licenseKey: 'gpl-v3'`).
-Distributing this app therefore means distributing it under GPLv3-compatible terms.
+[GPL-3.0](LICENSE). The spreadsheet engine, HyperFormula, is used under its free GPLv3 license
+(`licenseKey: 'gpl-v3'`), so this app is GPLv3 as well.
 
 ## Privacy and security
 
