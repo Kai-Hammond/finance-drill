@@ -65,6 +65,7 @@ input {
   min-height: 100%;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   max-width: 980px;
   margin: 0 auto;
   padding: 28px 32px;
@@ -516,14 +517,315 @@ kbd {
   font-size: 13px;
 }
 
+/* ---------- touch controls (hidden on desktop) ---------- */
+.kb-keeper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  font-size: 16px; /* below 16px iOS zooms the page on focus */
+  pointer-events: none;
+}
+
+.touch-only {
+  display: none !important;
+}
+
+.touchbar {
+  flex-direction: column;
+  min-width: 0;
+  gap: 12px;
+  min-height: 48px;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -16px;
+  padding: 0 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  flex: none;
+  min-width: 40px;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+}
+.chip:active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.actions .left {
+  display: flex;
+  gap: 10px;
+}
+.act {
+  height: 46px;
+  min-width: 64px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--dim);
+  font-size: 15px;
+}
+.act.primary {
+  min-width: 128px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.act:active {
+  filter: brightness(1.15);
+}
+.end {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 13px;
+  padding: 6px 2px 6px 12px;
+}
+.go .btn.ghost {
+  background: none;
+  color: var(--dim);
+  border: 1px solid var(--line);
+  display: none;
+}
+
+.sheet-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+@media (pointer: coarse) {
+  .touch-only {
+    display: flex !important;
+  }
+  .desk-only {
+    display: none !important;
+  }
+  .go .btn.ghost {
+    display: inline-block;
+  }
+  button,
+  label,
+  input {
+    touch-action: manipulation; /* no double-tap zoom delay */
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* ---------- phones (iPhone 17 Pro is 402 × 874 pt) ---------- */
 @media (max-width: 640px) {
+  body {
+    font-size: 15px;
+  }
   .app {
-    padding: 18px 16px;
+    min-height: 100dvh;
+    padding: calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 14px)
+      calc(env(safe-area-inset-left) + 16px);
+  }
+  .app.screen-drill .footer {
+    display: none;
+  }
+  .footer {
+    font-size: 11px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .footer button {
+    padding: 6px 0;
+  }
+
+  /* start: roomy tap targets and a start button that stays in reach */
+  .start {
+    justify-content: flex-start;
+    gap: 26px;
+    padding: 22px 0 0;
+  }
+  .tags {
+    gap: 8px;
+  }
+  .check {
+    padding: 7px 12px 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 14px;
+  }
+  .check.on {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  }
+  .section-label {
+    font-size: 12px;
+  }
+  .section-label button {
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+  .options {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .seg {
+    gap: 8px;
+  }
+  .seg button {
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-width: 48px;
+  }
+  .seg button.on {
+    border-color: var(--accent);
+  }
+  .start .go {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -16px;
+    padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+    background: linear-gradient(to bottom, transparent, var(--bg) 22%);
+    font-size: 13px;
+  }
+  .go .btn {
+    flex: none;
+    min-width: 132px;
+    height: 48px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  /* drill: top-aligned so the keyboard never covers the question */
+  .drill {
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 16px 0 0;
+  }
+}
+
+/* phones: the touch bar floats just above the keyboard (or the home indicator) */
+@media (max-width: 640px) and (pointer: coarse) {
+  .app.screen-drill {
+    padding-bottom: 150px;
+  }
+  .touchbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--kb, 0px);
+    z-index: 5;
+    padding: 10px calc(env(safe-area-inset-right) + 16px) calc(10px + env(safe-area-inset-bottom)) calc(env(safe-area-inset-left) + 16px);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    min-height: 0;
+  }
+  .touchbar:empty {
+    display: none !important;
+  }
+  .chips {
+    margin: 0 calc(-16px - env(safe-area-inset-right)) 0 calc(-16px - env(safe-area-inset-left));
+  }
+}
+
+@media (max-width: 640px) {
+  .live {
+    gap: 18px;
+    align-items: baseline;
   }
   .prompt {
     font-size: 18px;
+    line-height: 1.5;
+  }
+  .answer-row,
+  .latex-box {
+    max-width: none;
+  }
+  .answer-row input {
+    font-size: 26px;
+  }
+  .latex-box input {
+    font-size: 17px;
+  }
+  .latex-preview {
+    min-height: 48px;
+    font-size: 20px;
+    overflow-x: auto;
+  }
+  .feedback {
+    min-height: 0;
+  }
+  .feedback:empty {
+    display: none;
+  }
+  .meta {
+    order: 10;
+  }
+
+  /* sheet: fit three columns on screen; 16px text stops iOS zooming into a cell */
+  .sheet-wrap {
+    gap: 6px;
+  }
+  .sheet {
+    font-size: 16px;
+  }
+  .sheet th {
+    padding: 2px 4px;
   }
   .sheet td {
-    width: 92px;
+    width: 108px;
+    height: 36px;
+  }
+  .sheet td input {
+    font-size: 16px;
+    padding: 0 6px;
+  }
+  .sheet-scroll .sheet:has(th:nth-child(5)) td {
+    width: 82px;
+  }
+
+  /* results */
+  .results {
+    gap: 26px;
+    padding: 20px 0;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px 12px;
+  }
+  .stat {
+    grid-column: span 3;
+  }
+  .stat.minor {
+    grid-column: span 2;
+  }
+  .stat .value {
+    font-size: 40px;
+  }
+  .stat.minor .value {
+    font-size: 22px;
+  }
+  .charts {
+    grid-template-columns: 1fr;
+  }
+  .misses {
+    gap: 10px;
   }
 }

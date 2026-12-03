@@ -29,6 +29,23 @@ randomised on every rep, so you practise the method, not the answer.
 - **Question bank** loaded from a Google Drive folder (read-only), with the seed bank bundled as
   an offline fallback, so the app works without signing in.
 
+### On a phone
+
+The layout is tuned for iPhone-size screens (designed at 402 × 874, the iPhone 17 Pro). On a touch
+screen the keyboard hints are replaced by on-screen controls that sit just above the keyboard:
+
+- **submit**, **skip**, and **next** after a miss, plus a **±** key for numeric answers (the iOS
+  number pad has no minus sign).
+- A scrollable row of insert chips: fraction, power, subscript and the question's symbols for
+  LaTeX answers; `=`, operators and `NPV( IRR( …` for spreadsheet cells.
+- **end** in the top bar replaces <kbd>esc</kbd>. Inputs use 16 px text so iOS doesn't zoom in.
+
+| Start | Spreadsheet | Formula |
+| --- | --- | --- |
+| ![Mobile start](docs/screenshots/mobile-start.png) | ![Mobile spreadsheet](docs/screenshots/mobile-drill-sheet.png) | ![Mobile formula](docs/screenshots/mobile-drill-latex.png) |
+
+Add it to your home screen from Safari's share menu for a one-tap icon.
+
 ### Keys
 
 | Key | Action |
@@ -179,7 +196,7 @@ src/
     grade.ts          numeric parsing and tolerance checks
   data/               schema, validation, bundled + Google Drive loaders
   state/history.ts    localStorage history and preferences
-  components/         start, drill, results screens, answer inputs, chart
+  components/         start, drill, results screens, answer inputs, touch bar, chart
 tests/                vitest: finance functions, engine, bank validation, sheet methods,
                       and parity between answer-key functions and HyperFormula
 ```
