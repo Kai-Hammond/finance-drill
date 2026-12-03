@@ -121,7 +121,10 @@ export function ResultsScreen({ session, answers, history, onAgain, onMenu }: Pr
         <button className="btn" onClick={onAgain}>
           again
         </button>
-        <span>
+        <button className="btn ghost" onClick={onMenu}>
+          menu
+        </button>
+        <span className="desk-only">
           <kbd>enter</kbd> again · <kbd>esc</kbd> menu
         </span>
       </div>

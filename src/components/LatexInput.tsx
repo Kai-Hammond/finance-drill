@@ -1,12 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { latexEquivalent, parseLatex } from '../engine/latex';
-import type { InputProps } from './inputs';
+import { spliceAt, type InputProps } from './inputs';
 import { texToHtml } from './texHtml';
 
-export function LatexInput({ inst, locked, onAnswer, onSkip }: InputProps) {
+export function LatexInput({ inst, locked, onAnswer, onSkip, api }: InputProps) {
   const [value, setValue] = useState('');
   const [tried, setTried] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
+  const caret = useRef<number | null>(null);
+
+  // after a chip inserts text, put the caret where the chip asked (e.g. inside \frac{|}{})
+  useLayoutEffect(() => {
+    if (caret.current === null || !ref.current) return;
+    ref.current.focus();
+    ref.current.setSelectionRange(caret.current, caret.current);
+    caret.current = null;
+  }, [value]);
   const symbols = inst.q.symbols ?? {};
   const names = Object.keys(symbols);
 
@@ -38,6 +47,17 @@ export function LatexInput({ inst, locked, onAnswer, onSkip }: InputProps) {
     onAnswer({ correct: ok, given: value.trim() });
   };
 
+  api.current = {
+    submit,
+    skip: () => onSkip(value.trim()),
+    insert: (text, back) => {
+      const { next, caret: pos } = spliceAt(ref.current, value, text, back);
+      caret.current = pos;
+      setValue(next);
+      setTried(false);
+    },
+  };
+
   return (
     <div className="sheet-wrap">
       <div className="latex-box">
@@ -45,7 +65,10 @@ export function LatexInput({ inst, locked, onAnswer, onSkip }: InputProps) {
           ref={ref}
           value={value}
           readOnly={locked}
+          enterKeyHint="go"
           autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
           spellCheck={false}
           aria-label="LaTeX formula"
           placeholder="\frac{C_1}{r-g}"
@@ -71,7 +94,7 @@ export function LatexInput({ inst, locked, onAnswer, onSkip }: InputProps) {
       ) : (
         <div className="latex-preview empty">{value.trim() ? 'incomplete latex…' : 'live preview'}</div>
       )}
-      <div className="symbols">
+      <div className="symbols desk-only">
         symbols:{' '}
         {names.map((n) => (
           <code key={n}>{n}</code>

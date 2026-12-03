@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type PointerEvent } from 'react';
 
 export interface Point {
   label: string;
@@ -38,23 +38,27 @@ export function HistoryChart({ title, points, format, domain }: Props) {
   const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
   const last = points.length - 1;
 
+  const track = (e: PointerEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * W;
+    let best = 0;
+    points.forEach((_, i) => {
+      if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i;
+    });
+    setHover(best);
+  };
+
   return (
     <figure className="chart" style={{ margin: 0 }}>
       <div className="section-label">{title}</div>
       <svg
         viewBox={`0 0 ${W} ${H}`}
+        style={{ touchAction: 'pan-y' }}
         role="img"
         aria-label={`${title}: ${points.map((p) => `${p.label} ${format(p.value)}`).join(', ')}`}
-        onMouseLeave={() => setHover(null)}
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const px = ((e.clientX - rect.left) / rect.width) * W;
-          let best = 0;
-          points.forEach((_, i) => {
-            if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i;
-          });
-          setHover(best);
-        }}
+        onPointerLeave={() => setHover(null)}
+        onPointerMove={track}
+        onPointerDown={track}
       >
         {ticks.map((t) => (
           <g key={t}>

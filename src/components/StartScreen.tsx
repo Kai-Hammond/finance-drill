@@ -131,7 +131,10 @@ export function StartScreen({ topics, config, setConfig, poolSize, onStart }: Pr
         <span>
           {poolSize > 0 ? (
             <>
-              <kbd>enter</kbd> · {poolSize} question templates
+              <span className="desk-only">
+                <kbd>enter</kbd> ·{' '}
+              </span>
+              {poolSize} question templates
             </>
           ) : (
             'nothing matches – pick a topic or loosen the filters'

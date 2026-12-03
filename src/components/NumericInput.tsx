@@ -1,13 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { parseNumericInput, withinTolerance } from '../engine/grade';
-import type { InputProps } from './inputs';
+import { spliceAt, type InputProps } from './inputs';
 
 const UNITS: Record<string, string> = { pct: '%', money: '$', years: 'yrs', ratio: '×', number: '' };
 
-export function NumericInput({ inst, locked, onAnswer, onSkip }: InputProps) {
+export function NumericInput({ inst, locked, onAnswer, onSkip, api }: InputProps) {
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
   const ref = useRef<HTMLInputElement>(null);
+  const caret = useRef<number | null>(null);
+
+  // after a chip inserts text, put the caret where the chip asked (e.g. inside \frac{|}{})
+  useLayoutEffect(() => {
+    if (caret.current === null || !ref.current) return;
+    ref.current.focus();
+    ref.current.setSelectionRange(caret.current, caret.current);
+    caret.current = null;
+  }, [value]);
   const format = inst.q.format ?? 'number';
 
   useEffect(() => {
@@ -25,6 +34,23 @@ export function NumericInput({ inst, locked, onAnswer, onSkip }: InputProps) {
     onAnswer({ correct: ok, given: value.trim() });
   };
 
+  api.current = {
+    submit,
+    skip: () => onSkip(value.trim()),
+    insert: (text, back) => {
+      const { next, caret: pos } = spliceAt(ref.current, value, text, back);
+      caret.current = pos;
+      setValue(next);
+      setError('');
+    },
+    negate: () => {
+      const t = value.trimStart();
+      setValue(t.startsWith('-') ? t.slice(1) : `-${t}`);
+      setError('');
+      ref.current?.focus();
+    },
+  };
+
   return (
     <div>
       <div className="answer-row">
@@ -34,7 +60,10 @@ export function NumericInput({ inst, locked, onAnswer, onSkip }: InputProps) {
           value={value}
           readOnly={locked}
           inputMode="decimal"
+          enterKeyHint="go"
           autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
           spellCheck={false}
           aria-label="Your answer"
           placeholder={format === 'pct' ? '12.34' : ''}
