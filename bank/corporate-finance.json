@@ -1,0 +1,1453 @@
+{
+  "topic": "Corporate Finance: Capital Budgeting",
+  "version": 1,
+  "questions": [
+    {
+      "id": "cb-npv-annuity",
+      "tags": [
+        "NPV"
+      ],
+      "type": "numeric",
+      "difficulty": 1,
+      "prompt": "A project costs {{C0|money}} today and returns {{CF|money}} at the end of each of the next {{n}} years. The discount rate is {{r|pct}}. What is the NPV?",
+      "vars": {
+        "C0": {
+          "min": 20000,
+          "max": 60000,
+          "step": 1000
+        },
+        "CF": {
+          "min": 6000,
+          "max": 16000,
+          "step": 500
+        },
+        "n": {
+          "choices": [
+            4,
+            5,
+            6,
+            8
+          ]
+        },
+        "r": {
+          "min": 0.06,
+          "max": 0.14,
+          "step": 0.005
+        }
+      },
+      "answer": "-C0 + CF*(1-(1+r)^-n)/r",
+      "format": "money",
+      "explain": "NPV = -C0 + CF × [1 − (1+r)^−n] / r = {{-C0 + CF*(1-(1+r)^-n)/r|money}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-npv-uneven",
+      "tags": [
+        "NPV"
+      ],
+      "type": "numeric",
+      "difficulty": 2,
+      "prompt": "Initial outlay {{C0|money}}. Cash flows: year 1 {{CF1|money}}, year 2 {{CF2|money}}, year 3 {{CF3|money}}. Discount rate {{r|pct}}. NPV?",
+      "vars": {
+        "C0": {
+          "min": 800,
+          "max": 1600,
+          "step": 50
+        },
+        "CF1": {
+          "min": 200,
+          "max": 700,
+          "step": 25
+        },
+        "CF2": {
+          "min": 300,
+          "max": 800,
+          "step": 25
+        },
+        "CF3": {
+          "min": 300,
+          "max": 900,
+          "step": 25
+        },
+        "r": {
+          "min": 0.05,
+          "max": 0.15,
+          "step": 0.01
+        }
+      },
+      "answer": "-C0 + NPV(r, CF1, CF2, CF3)",
+      "format": "money",
+      "explain": "Discount each flow: CF_t / (1+r)^t, sum, subtract C0 → {{-C0 + NPV(r, CF1, CF2, CF3)|money}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-irr-lump",
+      "tags": [
+        "IRR"
+      ],
+      "type": "numeric",
+      "difficulty": 1,
+      "prompt": "You invest {{C0|money}} today and receive {{F|money}} in {{n}} years, nothing in between. What is the IRR?",
+      "vars": {
+        "C0": {
+          "min": 1000,
+          "max": 5000,
+          "step": 250
+        },
+        "g": {
+          "min": 1.2,
+          "max": 2.4,
+          "step": 0.05
+        },
+        "n": {
+          "choices": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      },
+      "derived": {
+        "F": "ROUND(C0*g, 0)"
+      },
+      "answer": "(F/C0)^(1/n) - 1",
+      "format": "pct",
+      "explain": "IRR = (F / C0)^(1/n) − 1 = {{(F/C0)^(1/n) - 1|pct}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-irr-two",
+      "tags": [
+        "IRR"
+      ],
+      "type": "numeric",
+      "difficulty": 2,
+      "prompt": "Cash flows: t0 = {{-C0|money}}, t1 = {{CF1|money}}, t2 = {{CF2|money}}. Find the IRR.",
+      "vars": {
+        "C0": {
+          "min": 800,
+          "max": 1200,
+          "step": 50
+        },
+        "CF1": {
+          "min": 400,
+          "max": 700,
+          "step": 25
+        },
+        "CF2": {
+          "min": 500,
+          "max": 800,
+          "step": 25
+        }
+      },
+      "answer": "IRR({-C0, CF1, CF2})",
+      "format": "pct",
+      "explain": "Solve −C0 + CF1/(1+x) + CF2/(1+x)² = 0 (a quadratic in 1/(1+x)). IRR = {{IRR({-C0, CF1, CF2})|pct}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-irr-annuity",
+      "tags": [
+        "IRR"
+      ],
+      "type": "numeric",
+      "difficulty": 2,
+      "prompt": "A machine costs {{C0|money}} and saves {{CF|money}} a year for {{n}} years. What is its IRR?",
+      "vars": {
+        "C0": {
+          "min": 10000,
+          "max": 40000,
+          "step": 1000
+        },
+        "k": {
+          "min": 0.2,
+          "max": 0.35,
+          "step": 0.01
+        },
+        "n": {
+          "choices": [
+            5,
+            6,
+            7,
+            8,
+            10
+          ]
+        }
+      },
+      "derived": {
+        "CF": "ROUND(C0*k, -2)"
+      },
+      "answer": "RATE(n, CF, -C0)",
+      "format": "pct",
+      "explain": "Find x with CF × annuity factor(x, n) = C0. In a sheet: =RATE({{n}}, {{CF}}, -{{C0}}) = {{RATE(n, CF, -C0)|pct}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-payback-even",
+      "tags": [
+        "Payback"
+      ],
+      "type": "numeric",
+      "difficulty": 1,
+      "prompt": "Investment {{C0|money}}, level annual inflow {{CF|money}}. What is the payback period in years?",
+      "vars": {
+        "C0": {
+          "min": 10000,
+          "max": 90000,
+          "step": 5000
+        },
+        "CF": {
+          "min": 4000,
+          "max": 20000,
+          "step": 1000
+        }
+      },
+      "answer": "C0/CF",
+      "format": "years",
+      "explain": "Payback = C0 / CF = {{C0/CF|years}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-payback-uneven",
+      "tags": [
+        "Payback"
+      ],
+      "type": "numeric",
+      "difficulty": 2,
+      "prompt": "Cost {{C0|money}}. Inflows: {{CF1|money}}, {{CF2|money}}, {{CF3|money}}, {{CF4|money}} in years 1–4. Payback period (years, interpolate within the year)?",
+      "vars": {
+        "C0": {
+          "min": 1500,
+          "max": 3000,
+          "step": 100
+        },
+        "CF1": {
+          "min": 300,
+          "max": 800,
+          "step": 50
+        },
+        "CF2": {
+          "min": 400,
+          "max": 900,
+          "step": 50
+        },
+        "CF3": {
+          "min": 500,
+          "max": 1000,
+          "step": 50
+        },
+        "CF4": {
+          "min": 600,
+          "max": 1200,
+          "step": 50
+        }
+      },
+      "answer": "PAYBACK({-C0, CF1, CF2, CF3, CF4})",
+      "format": "years",
+      "explain": "Accumulate inflows until the cost is covered; the fraction is (unrecovered at start of year) / (that year's inflow). → {{PAYBACK({-C0, CF1, CF2, CF3, CF4})|years}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-dpayback",
+      "tags": [
+        "Discounted payback"
+      ],
+      "type": "numeric",
+      "difficulty": 3,
+      "prompt": "Cost {{C0|money}}, then {{CF|money}} per year for 5 years. At {{r|pct}}, what is the discounted payback period (interpolate)?",
+      "vars": {
+        "CF": {
+          "min": 1000,
+          "max": 5000,
+          "step": 500
+        },
+        "k": {
+          "min": 2.2,
+          "max": 3.3,
+          "step": 0.1
+        },
+        "r": {
+          "min": 0.06,
+          "max": 0.12,
+          "step": 0.01
+        }
+      },
+      "derived": {
+        "C0": "ROUND(CF*k, -1)"
+      },
+      "answer": "DPAYBACK(r, -C0, CF, CF, CF, CF, CF)",
+      "format": "years",
+      "explain": "Discount each inflow to PV first, then run the payback logic on the PVs → {{DPAYBACK(r, -C0, CF, CF, CF, CF, CF)|years}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-pi-annuity",
+      "tags": [
+        "Profitability index"
+      ],
+      "type": "numeric",
+      "difficulty": 1,
+      "prompt": "Investment {{C0|money}}. Inflows of {{CF|money}} per year for {{n}} years at {{r|pct}}. Profitability index?",
+      "vars": {
+        "C0": {
+          "min": 20000,
+          "max": 50000,
+          "step": 2500
+        },
+        "CF": {
+          "min": 5000,
+          "max": 14000,
+          "step": 500
+        },
+        "n": {
+          "choices": [
+            4,
+            5,
+            6
+          ]
+        },
+        "r": {
+          "min": 0.06,
+          "max": 0.12,
+          "step": 0.01
+        }
+      },
+      "answer": "(CF*(1-(1+r)^-n)/r)/C0",
+      "format": "ratio",
+      "explain": "PI = PV(inflows) / C0 = {{CF*(1-(1+r)^-n)/r|money}} / {{C0|money}} = {{(CF*(1-(1+r)^-n)/r)/C0|ratio}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-pi-from-npv",
+      "tags": [
+        "Profitability index",
+        "NPV"
+      ],
+      "type": "numeric",
+      "difficulty": 1,
+      "prompt": "A project has NPV {{V|money}} on an initial investment of {{C0|money}}. What is its profitability index?",
+      "vars": {
+        "C0": {
+          "min": 10000,
+          "max": 100000,
+          "step": 5000
+        },
+        "V": {
+          "min": -8000,
+          "max": 25000,
+          "step": 500
+        }
+      },
+      "answer": "1 + V/C0",
+      "format": "ratio",
+      "explain": "PI = PV/C0 = (C0 + NPV)/C0 = 1 + NPV/C0 = {{1 + V/C0|ratio}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-eaa",
+      "tags": [
+        "EAA"
+      ],
+      "type": "numeric",
+      "difficulty": 2,
+      "prompt": "A {{n}}-year project has NPV {{V|money}}. The discount rate is {{r|pct}}. What is its equivalent annual annuity?",
+      "vars": {
+        "V": {
+          "min": 5000,
+          "max": 60000,
+          "step": 1000
+        },
+        "n": {
+          "choices": [
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ]
+        },
+        "r": {
+          "min": 0.06,
+          "max": 0.14,
+          "step": 0.01
+        }
+      },
+      "answer": "EAA(r, n, V)",
+      "format": "money",
+      "explain": "EAA = NPV × r / [1 − (1+r)^−n] = {{EAA(r, n, V)|money}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-eac-machine",
+      "tags": [
+        "EAA"
+      ],
+      "type": "numeric",
+      "difficulty": 3,
+      "prompt": "A machine costs {{C0|money}}, costs {{OC|money}} a year to run, and lasts {{n}} years. At {{r|pct}}, what is its equivalent annual cost?",
+      "vars": {
+        "C0": {
+          "min": 20000,
+          "max": 80000,
+          "step": 5000
+        },
+        "OC": {
+          "min": 2000,
+          "max": 9000,
+          "step": 500
+        },
+        "n": {
+          "choices": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "r": {
+          "min": 0.06,
+          "max": 0.12,
+          "step": 0.01
+        }
+      },
+      "answer": "C0*r/(1-(1+r)^-n) + OC",
+      "format": "money",
+      "explain": "EAC = C0 annualised + running cost = C0 × r/[1−(1+r)^−n] + OC = {{C0*r/(1-(1+r)^-n) + OC|money}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-mirr",
+      "tags": [
+        "MIRR"
+      ],
+      "type": "numeric",
+      "difficulty": 3,
+      "prompt": "Cash flows: t0 = {{-C0|money}}, t1 = {{CF1|money}}, t2 = {{CF2|money}}, t3 = {{CF3|money}}. Finance and reinvestment rate both {{r|pct}}. MIRR?",
+      "vars": {
+        "C0": {
+          "min": 1000,
+          "max": 2000,
+          "step": 100
+        },
+        "CF1": {
+          "min": 300,
+          "max": 800,
+          "step": 50
+        },
+        "CF2": {
+          "min": 400,
+          "max": 900,
+          "step": 50
+        },
+        "CF3": {
+          "min": 500,
+          "max": 1100,
+          "step": 50
+        },
+        "r": {
+          "min": 0.06,
+          "max": 0.12,
+          "step": 0.01
+        }
+      },
+      "answer": "MIRR({-C0, CF1, CF2, CF3}, r, r)",
+      "format": "pct",
+      "explain": "Compound inflows to t3 at r (terminal value), then MIRR = (TV / C0)^(1/3) − 1 = {{MIRR({-C0, CF1, CF2, CF3}, r, r)|pct}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-crossover",
+      "tags": [
+        "NPV",
+        "IRR",
+        "Ranking conflicts"
+      ],
+      "type": "numeric",
+      "difficulty": 3,
+      "prompt": "Projects A and B each cost $1,000. A pays {{A1|money}} then {{A2|money}}; B pays {{B1|money}} then {{B2|money}}. At what discount rate are their NPVs equal (crossover rate)?",
+      "vars": {
+        "A1": {
+          "min": 100,
+          "max": 300,
+          "step": 25
+        },
+        "gap": {
+          "min": 400,
+          "max": 700,
+          "step": 25
+        },
+        "B2": {
+          "min": 300,
+          "max": 500,
+          "step": 25
+        },
+        "x": {
+          "min": 0.05,
+          "max": 0.16,
+          "step": 0.01
+        }
+      },
+      "derived": {
+        "B1": "A1 + gap",
+        "A2": "B2 + ROUND(gap*(1+x), 0)"
+      },
+      "answer": "(A2-B2)/(B1-A1) - 1",
+      "format": "pct",
+      "explain": "Take the IRR of the difference A − B: (A1−B1)/(1+k) + (A2−B2)/(1+k)² = 0 → k = (A2−B2)/(B1−A1) − 1 = {{(A2-B2)/(B1-A1) - 1|pct}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-wacc-basic",
+      "tags": [
+        "WACC"
+      ],
+      "type": "numeric",
+      "difficulty": 1,
+      "prompt": "Equity value {{E|money}}, debt value {{D|money}}. Cost of equity {{rE|pct}}, pre-tax cost of debt {{rD|pct}}, tax rate {{T|pct}}. WACC?",
+      "vars": {
+        "E": {
+          "min": 200,
+          "max": 900,
+          "step": 50
+        },
+        "D": {
+          "min": 100,
+          "max": 600,
+          "step": 50
+        },
+        "rE": {
+          "min": 0.08,
+          "max": 0.16,
+          "step": 0.005
+        },
+        "rD": {
+          "min": 0.03,
+          "max": 0.08,
+          "step": 0.005
+        },
+        "T": {
+          "choices": [
+            0.21,
+            0.25,
+            0.3,
+            0.35
+          ]
+        }
+      },
+      "answer": "E/(E+D)*rE + D/(E+D)*rD*(1-T)",
+      "format": "pct",
+      "explain": "WACC = E/V·rE + D/V·rD·(1−T) = {{E/(E+D)*rE + D/(E+D)*rD*(1-T)|pct}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-wacc-capm",
+      "tags": [
+        "WACC",
+        "CAPM"
+      ],
+      "type": "numeric",
+      "difficulty": 2,
+      "prompt": "Target debt weight {{wD|pct}}. Risk-free {{rf|pct}}, equity beta {{b}}, market risk premium {{mrp|pct}}. Pre-tax cost of debt {{rD|pct}}, tax {{T|pct}}. WACC?",
+      "vars": {
+        "wD": {
+          "min": 0.2,
+          "max": 0.5,
+          "step": 0.05
+        },
+        "rf": {
+          "min": 0.02,
+          "max": 0.05,
+          "step": 0.005
+        },
+        "b": {
+          "min": 0.7,
+          "max": 1.6,
+          "step": 0.1
+        },
+        "mrp": {
+          "min": 0.04,
+          "max": 0.07,
+          "step": 0.005
+        },
+        "rD": {
+          "min": 0.04,
+          "max": 0.08,
+          "step": 0.005
+        },
+        "T": {
+          "choices": [
+            0.21,
+            0.25,
+            0.3
+          ]
+        }
+      },
+      "answer": "(1-wD)*(rf + b*mrp) + wD*rD*(1-T)",
+      "format": "pct",
+      "explain": "rE = rf + β·MRP = {{rf + b*mrp|pct}}; WACC = (1−wD)·rE + wD·rD·(1−T) = {{(1-wD)*(rf + b*mrp) + wD*rD*(1-T)|pct}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-terminal-value",
+      "tags": [
+        "Terminal value"
+      ],
+      "type": "numeric",
+      "difficulty": 1,
+      "prompt": "Next year's free cash flow is {{C1|money}}, growing at {{g|pct}} forever. Discount rate {{r|pct}}. Value today?",
+      "vars": {
+        "C1": {
+          "min": 100,
+          "max": 900,
+          "step": 10
+        },
+        "g": {
+          "min": 0.01,
+          "max": 0.04,
+          "step": 0.005
+        },
+        "r": {
+          "min": 0.07,
+          "max": 0.12,
+          "step": 0.005
+        }
+      },
+      "answer": "C1/(r-g)",
+      "format": "money",
+      "explain": "Growing perpetuity: PV = C1 / (r − g) = {{C1/(r-g)|money}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-ocf",
+      "tags": [
+        "Cash flows"
+      ],
+      "type": "numeric",
+      "difficulty": 1,
+      "prompt": "Revenue {{R|money}}, cash costs {{C|money}}, depreciation {{Dep|money}}, tax rate {{T|pct}}. Operating cash flow?",
+      "vars": {
+        "R": {
+          "min": 50000,
+          "max": 120000,
+          "step": 5000
+        },
+        "C": {
+          "min": 20000,
+          "max": 45000,
+          "step": 2500
+        },
+        "Dep": {
+          "min": 5000,
+          "max": 15000,
+          "step": 1000
+        },
+        "T": {
+          "choices": [
+            0.21,
+            0.25,
+            0.3
+          ]
+        }
+      },
+      "answer": "(R-C)*(1-T) + T*Dep",
+      "format": "money",
+      "explain": "OCF = (R − C)(1 − T) + T·Dep = {{(R-C)*(1-T) + T*Dep|money}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-salvage",
+      "tags": [
+        "Cash flows"
+      ],
+      "type": "numeric",
+      "difficulty": 2,
+      "prompt": "Equipment is sold for {{S|money}} at the end of the project. Its book value is {{BV|money}} and the tax rate is {{T|pct}}. After-tax salvage cash flow?",
+      "vars": {
+        "S": {
+          "min": 5000,
+          "max": 30000,
+          "step": 1000
+        },
+        "BV": {
+          "min": 0,
+          "max": 25000,
+          "step": 1000
+        },
+        "T": {
+          "choices": [
+            0.21,
+            0.25,
+            0.3,
+            0.35
+          ]
+        }
+      },
+      "answer": "S - T*(S-BV)",
+      "format": "money",
+      "explain": "Tax is due on the gain over book value (or saved on a loss): S − T(S − BV) = {{S - T*(S-BV)|money}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-tax-shield-pv",
+      "tags": [
+        "Cash flows"
+      ],
+      "type": "numeric",
+      "difficulty": 2,
+      "prompt": "Straight-line depreciation of {{Dep|money}} a year for {{n}} years, tax rate {{T|pct}}, discount rate {{r|pct}}. PV of the depreciation tax shield?",
+      "vars": {
+        "Dep": {
+          "min": 5000,
+          "max": 20000,
+          "step": 1000
+        },
+        "n": {
+          "choices": [
+            3,
+            4,
+            5,
+            7
+          ]
+        },
+        "T": {
+          "choices": [
+            0.21,
+            0.25,
+            0.3
+          ]
+        },
+        "r": {
+          "min": 0.06,
+          "max": 0.12,
+          "step": 0.01
+        }
+      },
+      "answer": "Dep*T*(1-(1+r)^-n)/r",
+      "format": "money",
+      "explain": "Annual shield = T·Dep = {{Dep*T|money}}; PV over {{n}} years = {{Dep*T*(1-(1+r)^-n)/r|money}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-real-rate",
+      "tags": [
+        "Discount rates"
+      ],
+      "type": "numeric",
+      "difficulty": 1,
+      "prompt": "The nominal discount rate is {{R|pct}} and expected inflation is {{h|pct}}. What is the real rate (exact Fisher)?",
+      "vars": {
+        "R": {
+          "min": 0.06,
+          "max": 0.14,
+          "step": 0.005
+        },
+        "h": {
+          "min": 0.015,
+          "max": 0.05,
+          "step": 0.005
+        }
+      },
+      "answer": "(1+R)/(1+h) - 1",
+      "format": "pct",
+      "explain": "(1 + real) = (1 + nominal)/(1 + inflation) → {{(1+R)/(1+h) - 1|pct}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-sheet-npv",
+      "tags": [
+        "NPV"
+      ],
+      "type": "sheet",
+      "difficulty": 1,
+      "prompt": "Use the sheet to find the project's NPV in B10. The rate is in B1; year-0 flow is in B4.",
+      "vars": {
+        "r": {
+          "min": 0.06,
+          "max": 0.14,
+          "step": 0.005
+        },
+        "C0": {
+          "min": 3000,
+          "max": 6000,
+          "step": 250
+        },
+        "CF1": {
+          "min": 500,
+          "max": 1500,
+          "step": 50
+        },
+        "CF2": {
+          "min": 700,
+          "max": 1800,
+          "step": 50
+        },
+        "CF3": {
+          "min": 800,
+          "max": 2000,
+          "step": 50
+        },
+        "CF4": {
+          "min": 800,
+          "max": 2000,
+          "step": 50
+        },
+        "CF5": {
+          "min": 500,
+          "max": 1500,
+          "step": 50
+        }
+      },
+      "answer": "-C0 + NPV(r, CF1, CF2, CF3, CF4, CF5)",
+      "format": "money",
+      "sheet": {
+        "cols": 3,
+        "rows": 10,
+        "answerCell": "B10",
+        "cells": {
+          "A1": "rate",
+          "B1": "{{r}}",
+          "A3": "year",
+          "B3": "cash flow",
+          "A4": "0",
+          "B4": "{{-C0}}",
+          "A5": "1",
+          "B5": "{{CF1}}",
+          "A6": "2",
+          "B6": "{{CF2}}",
+          "A7": "3",
+          "B7": "{{CF3}}",
+          "A8": "4",
+          "B8": "{{CF4}}",
+          "A9": "5",
+          "B9": "{{CF5}}",
+          "A10": "NPV"
+        }
+      },
+      "explain": "=NPV(B1, B5:B9) + B4. Excel's NPV discounts the first value one period, so leave year 0 out and add it back. → {{-C0 + NPV(r, CF1, CF2, CF3, CF4, CF5)|money}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-sheet-irr",
+      "tags": [
+        "IRR"
+      ],
+      "type": "sheet",
+      "difficulty": 1,
+      "prompt": "Find the IRR of these cash flows in B9.",
+      "vars": {
+        "C0": {
+          "min": 3000,
+          "max": 6000,
+          "step": 250
+        },
+        "CF1": {
+          "min": 500,
+          "max": 1500,
+          "step": 50
+        },
+        "CF2": {
+          "min": 700,
+          "max": 1800,
+          "step": 50
+        },
+        "CF3": {
+          "min": 800,
+          "max": 2000,
+          "step": 50
+        },
+        "CF4": {
+          "min": 800,
+          "max": 2000,
+          "step": 50
+        },
+        "CF5": {
+          "min": 500,
+          "max": 1500,
+          "step": 50
+        }
+      },
+      "answer": "IRR({-C0, CF1, CF2, CF3, CF4, CF5})",
+      "format": "pct",
+      "sheet": {
+        "cols": 3,
+        "rows": 9,
+        "answerCell": "B9",
+        "cells": {
+          "A2": "year",
+          "B2": "cash flow",
+          "A3": "0",
+          "B3": "{{-C0}}",
+          "A4": "1",
+          "B4": "{{CF1}}",
+          "A5": "2",
+          "B5": "{{CF2}}",
+          "A6": "3",
+          "B6": "{{CF3}}",
+          "A7": "4",
+          "B7": "{{CF4}}",
+          "A8": "5",
+          "B8": "{{CF5}}",
+          "A9": "IRR"
+        }
+      },
+      "explain": "=IRR(B3:B8) → {{IRR({-C0, CF1, CF2, CF3, CF4, CF5})|pct}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-sheet-mirr",
+      "tags": [
+        "MIRR"
+      ],
+      "type": "sheet",
+      "difficulty": 2,
+      "prompt": "Find the MIRR in B10 using the finance rate in B1 and the reinvestment rate in B2.",
+      "vars": {
+        "f": {
+          "min": 0.05,
+          "max": 0.1,
+          "step": 0.005
+        },
+        "rr": {
+          "min": 0.06,
+          "max": 0.12,
+          "step": 0.005
+        },
+        "C0": {
+          "min": 3000,
+          "max": 6000,
+          "step": 250
+        },
+        "CF1": {
+          "min": -800,
+          "max": 1200,
+          "step": 100
+        },
+        "CF2": {
+          "min": 700,
+          "max": 1800,
+          "step": 50
+        },
+        "CF3": {
+          "min": 800,
+          "max": 2000,
+          "step": 50
+        },
+        "CF4": {
+          "min": 800,
+          "max": 2000,
+          "step": 50
+        }
+      },
+      "answer": "MIRR({-C0, CF1, CF2, CF3, CF4}, f, rr)",
+      "format": "pct",
+      "sheet": {
+        "cols": 3,
+        "rows": 10,
+        "answerCell": "B10",
+        "cells": {
+          "A1": "finance",
+          "B1": "{{f}}",
+          "A2": "reinvest",
+          "B2": "{{rr}}",
+          "A4": "year",
+          "B4": "cash flow",
+          "A5": "0",
+          "B5": "{{-C0}}",
+          "A6": "1",
+          "B6": "{{CF1}}",
+          "A7": "2",
+          "B7": "{{CF2}}",
+          "A8": "3",
+          "B8": "{{CF3}}",
+          "A9": "4",
+          "B9": "{{CF4}}",
+          "A10": "MIRR"
+        }
+      },
+      "explain": "=MIRR(B5:B9, B1, B2) → {{MIRR({-C0, CF1, CF2, CF3, CF4}, f, rr)|pct}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-sheet-dpayback",
+      "tags": [
+        "Discounted payback"
+      ],
+      "type": "sheet",
+      "difficulty": 3,
+      "prompt": "Find the discounted payback period (interpolated, in years) in B10. Use columns C and D for discounted and cumulative flows.",
+      "vars": {
+        "r": {
+          "min": 0.06,
+          "max": 0.12,
+          "step": 0.01
+        },
+        "CF": {
+          "min": 1000,
+          "max": 3000,
+          "step": 250
+        },
+        "k": {
+          "min": 2.0,
+          "max": 3.2,
+          "step": 0.1
+        },
+        "d1": {
+          "min": -200,
+          "max": 200,
+          "step": 50
+        },
+        "d2": {
+          "min": -200,
+          "max": 200,
+          "step": 50
+        }
+      },
+      "derived": {
+        "C0": "ROUND(CF*k, -1)",
+        "CF1": "CF + d1",
+        "CF2": "CF",
+        "CF3": "CF + d2",
+        "CF4": "CF",
+        "CF5": "CF"
+      },
+      "answer": "DPAYBACK(r, -C0, CF1, CF2, CF3, CF4, CF5)",
+      "format": "years",
+      "sheet": {
+        "cols": 4,
+        "rows": 10,
+        "answerCell": "B10",
+        "cells": {
+          "A1": "rate",
+          "B1": "{{r}}",
+          "A2": "year",
+          "B2": "cash flow",
+          "C2": "PV",
+          "D2": "cumulative",
+          "A3": "0",
+          "B3": "{{-C0}}",
+          "A4": "1",
+          "B4": "{{CF1}}",
+          "A5": "2",
+          "B5": "{{CF2}}",
+          "A6": "3",
+          "B6": "{{CF3}}",
+          "A7": "4",
+          "B7": "{{CF4}}",
+          "A8": "5",
+          "B8": "{{CF5}}",
+          "A10": "payback"
+        }
+      },
+      "explain": "C3 = B3/(1+$B$1)^A3, D = running sum. Find the year the cumulative turns positive, then add |cumulative before| / PV that year. → {{DPAYBACK(r, -C0, CF1, CF2, CF3, CF4, CF5)|years}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-sheet-wacc-npv",
+      "tags": [
+        "WACC",
+        "NPV"
+      ],
+      "type": "sheet",
+      "difficulty": 3,
+      "prompt": "Compute WACC in B6 from the inputs, then the project's NPV at that WACC in B13.",
+      "vars": {
+        "E": {
+          "min": 400,
+          "max": 900,
+          "step": 50
+        },
+        "D": {
+          "min": 100,
+          "max": 500,
+          "step": 50
+        },
+        "rE": {
+          "min": 0.09,
+          "max": 0.15,
+          "step": 0.005
+        },
+        "rD": {
+          "min": 0.04,
+          "max": 0.07,
+          "step": 0.005
+        },
+        "T": {
+          "choices": [
+            0.21,
+            0.25
+          ]
+        },
+        "C0": {
+          "min": 2000,
+          "max": 4000,
+          "step": 250
+        },
+        "CF1": {
+          "min": 600,
+          "max": 1400,
+          "step": 50
+        },
+        "CF2": {
+          "min": 600,
+          "max": 1400,
+          "step": 50
+        },
+        "CF3": {
+          "min": 600,
+          "max": 1400,
+          "step": 50
+        },
+        "CF4": {
+          "min": 600,
+          "max": 1400,
+          "step": 50
+        }
+      },
+      "derived": {
+        "w": "E/(E+D)*rE + D/(E+D)*rD*(1-T)"
+      },
+      "answer": "-C0 + NPV(w, CF1, CF2, CF3, CF4)",
+      "format": "money",
+      "sheet": {
+        "cols": 3,
+        "rows": 13,
+        "answerCell": "B13",
+        "cells": {
+          "A1": "E",
+          "B1": "{{E}}",
+          "A2": "D",
+          "B2": "{{D}}",
+          "A3": "rE",
+          "B3": "{{rE}}",
+          "A4": "rD",
+          "B4": "{{rD}}",
+          "A5": "tax",
+          "B5": "{{T}}",
+          "A6": "WACC",
+          "A8": "0",
+          "B8": "{{-C0}}",
+          "A9": "1",
+          "B9": "{{CF1}}",
+          "A10": "2",
+          "B10": "{{CF2}}",
+          "A11": "3",
+          "B11": "{{CF3}}",
+          "A12": "4",
+          "B12": "{{CF4}}",
+          "A13": "NPV"
+        }
+      },
+      "explain": "B6 = B1/(B1+B2)*B3 + B2/(B1+B2)*B4*(1-B5) = {{w|pct}}; B13 = NPV(B6, B9:B12) + B8 = {{-C0 + NPV(w, CF1, CF2, CF3, CF4)|money}}",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-sheet-pmt",
+      "tags": [
+        "Annuities"
+      ],
+      "type": "sheet",
+      "difficulty": 1,
+      "prompt": "A {{n}}-year loan of {{P|money}} at {{r|pct}}. Find the annual payment in B4 (either sign is fine).",
+      "vars": {
+        "P": {
+          "min": 10000,
+          "max": 200000,
+          "step": 5000
+        },
+        "n": {
+          "choices": [
+            5,
+            10,
+            15,
+            20,
+            30
+          ]
+        },
+        "r": {
+          "min": 0.03,
+          "max": 0.09,
+          "step": 0.0025
+        }
+      },
+      "answer": "PMT(r, n, P)",
+      "format": "money",
+      "ignoreSign": true,
+      "sheet": {
+        "cols": 3,
+        "rows": 4,
+        "answerCell": "B4",
+        "cells": {
+          "A1": "principal",
+          "B1": "{{P}}",
+          "A2": "rate",
+          "B2": "{{r}}",
+          "A3": "years",
+          "B3": "{{n}}",
+          "A4": "payment"
+        }
+      },
+      "explain": "=PMT(B2, B3, B1) → {{-PMT(r, n, P)|money}} a year",
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-tex-growing-perp",
+      "tags": [
+        "Terminal value"
+      ],
+      "type": "latex",
+      "difficulty": 1,
+      "prompt": "Write the present value of a growing perpetuity with first cash flow \\(C_1\\), discount rate \\(r\\) and growth \\(g\\).",
+      "answer": "\\frac{C_1}{r-g}",
+      "symbols": {
+        "C_1": [
+          50,
+          150
+        ],
+        "r": [
+          0.08,
+          0.15
+        ],
+        "g": [
+          0.0,
+          0.05
+        ]
+      },
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-tex-annuity",
+      "tags": [
+        "Annuities"
+      ],
+      "type": "latex",
+      "difficulty": 2,
+      "prompt": "Write the present value of an ordinary annuity paying \\(C\\) for \\(n\\) periods at rate \\(r\\).",
+      "answer": "\\frac{C}{r}\\left(1-\\frac{1}{(1+r)^{n}}\\right)",
+      "symbols": {
+        "C": [
+          50,
+          150
+        ],
+        "r": [
+          0.02,
+          0.15
+        ],
+        "n": [
+          2,
+          30
+        ]
+      },
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-tex-wacc",
+      "tags": [
+        "WACC"
+      ],
+      "type": "latex",
+      "difficulty": 1,
+      "prompt": "Write the after-tax WACC using \\(E\\), \\(D\\), \\(r_E\\), \\(r_D\\) and \\(T_c\\) (write \\(E+D\\) for firm value).",
+      "answer": "\\frac{E}{E+D}r_E+\\frac{D}{E+D}r_D(1-T_c)",
+      "symbols": {
+        "E": [
+          100,
+          900
+        ],
+        "D": [
+          50,
+          600
+        ],
+        "r_E": [
+          0.06,
+          0.18
+        ],
+        "r_D": [
+          0.02,
+          0.09
+        ],
+        "T_c": [
+          0.15,
+          0.4
+        ]
+      },
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-tex-pi",
+      "tags": [
+        "Profitability index"
+      ],
+      "type": "latex",
+      "difficulty": 1,
+      "prompt": "Write the profitability index in terms of \\(NPV\\) and the initial investment \\(I_0\\).",
+      "answer": "1+\\frac{NPV}{I_0}",
+      "symbols": {
+        "NPV": [
+          -500,
+          2000
+        ],
+        "I_0": [
+          500,
+          5000
+        ]
+      },
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-tex-eaa",
+      "tags": [
+        "EAA"
+      ],
+      "type": "latex",
+      "difficulty": 2,
+      "prompt": "Write the equivalent annual annuity of a project with net present value \\(NPV\\), life \\(n\\) and rate \\(r\\).",
+      "answer": "\\frac{NPV\\cdot r}{1-(1+r)^{-n}}",
+      "symbols": {
+        "NPV": [
+          100,
+          5000
+        ],
+        "r": [
+          0.03,
+          0.15
+        ],
+        "n": [
+          2,
+          20
+        ]
+      },
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-tex-mirr",
+      "tags": [
+        "MIRR"
+      ],
+      "type": "latex",
+      "difficulty": 2,
+      "prompt": "Write MIRR given the terminal value of inflows \\(FV_{in}\\), present value of outflows \\(PV_{out}\\) and \\(n\\) periods.",
+      "answer": "\\left(\\frac{FV_{in}}{PV_{out}}\\right)^{\\frac{1}{n}}-1",
+      "symbols": {
+        "FV_in": [
+          1000,
+          5000
+        ],
+        "PV_out": [
+          500,
+          3000
+        ],
+        "n": [
+          2,
+          10
+        ]
+      },
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-tex-capm",
+      "tags": [
+        "CAPM",
+        "WACC"
+      ],
+      "type": "latex",
+      "difficulty": 1,
+      "prompt": "Write the CAPM cost of equity with \\(r_f\\), \\(\\beta\\) and expected market return \\(r_m\\).",
+      "answer": "r_f+\\beta(r_m-r_f)",
+      "symbols": {
+        "r_f": [
+          0.0,
+          0.06
+        ],
+        "\\beta": [
+          0.3,
+          2.0
+        ],
+        "r_m": [
+          0.05,
+          0.14
+        ]
+      },
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-tex-fisher",
+      "tags": [
+        "Discount rates"
+      ],
+      "type": "latex",
+      "difficulty": 1,
+      "prompt": "Write the exact real rate given nominal rate \\(R\\) and inflation \\(h\\).",
+      "answer": "\\frac{1+R}{1+h}-1",
+      "symbols": {
+        "R": [
+          0.02,
+          0.15
+        ],
+        "h": [
+          0.0,
+          0.08
+        ]
+      },
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-tex-gordon",
+      "tags": [
+        "Terminal value",
+        "Cost of capital"
+      ],
+      "type": "latex",
+      "difficulty": 2,
+      "prompt": "Write the Gordon growth model price \\(P_0\\) using last year's dividend \\(D_0\\), growth \\(g\\) and cost of equity \\(r_E\\).",
+      "answer": "\\frac{D_0(1+g)}{r_E-g}",
+      "symbols": {
+        "D_0": [
+          0.5,
+          5
+        ],
+        "g": [
+          0.0,
+          0.05
+        ],
+        "r_E": [
+          0.07,
+          0.15
+        ]
+      },
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-tex-ocf",
+      "tags": [
+        "Cash flows"
+      ],
+      "type": "latex",
+      "difficulty": 2,
+      "prompt": "Write operating cash flow (tax-shield form) with revenue \\(R\\), cash costs \\(C\\), depreciation \\(Dep\\) and tax rate \\(T\\).",
+      "answer": "(R-C)(1-T)+T\\cdot Dep",
+      "symbols": {
+        "R": [
+          1000,
+          9000
+        ],
+        "C": [
+          200,
+          900
+        ],
+        "Dep": [
+          50,
+          500
+        ],
+        "T": [
+          0.1,
+          0.4
+        ]
+      },
+      "source": "Original sample question (seed bank)"
+    }
+  ]
+}
