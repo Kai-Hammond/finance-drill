@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Question } from '../data/schema';
 import { formatValue, instantiate, type Instance } from '../engine/template';
 import type { AnswerRecord, SessionConfig } from '../state/history';
-import type { Response } from './inputs';
+import { keepKeyboard, type InputApi, type Response } from './inputs';
 import { LatexInput } from './LatexInput';
 import { NumericInput } from './NumericInput';
 import { SheetInput } from './SheetInput';
 import { RichText } from './Tex';
+import { TouchBar } from './TouchBar';
 
 interface Props {
   pool: Question[];
@@ -39,6 +40,7 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
   const finished = useRef(false);
   // key forces the input component to remount for each new question
   const [seq, setSeq] = useState(0);
+  const api = useRef<InputApi | null>(null);
 
   const elapsed = now - startedAt.current;
   const timeLeft = config.mode === 'time' ? Math.max(0, config.amount * 1000 - elapsed) : Infinity;
@@ -51,6 +53,22 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
     },
     [onFinish],
   );
+
+  // phones: pin the touch bar just above the on-screen keyboard
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty('--kb', `${Math.max(0, window.innerHeight - vv.height - vv.offsetTop)}px`);
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+      root.style.removeProperty('--kb');
+    };
+  }, []);
 
   // clock
   useEffect(() => {
@@ -68,6 +86,8 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
         finish(list);
         return;
       }
+      // keep the phone keyboard open while the answer box is swapped out
+      if (document.activeElement instanceof HTMLInputElement) keepKeyboard();
       setInst((cur) => instantiate(pick(pool, cur.q.id)));
       setFeedback(null);
       setSeq((s) => s + 1);
@@ -141,13 +161,27 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
         </span>
         <span>{answers.length ? `${Math.round((correct / answers.length) * 100)}% acc` : '— acc'}</span>
         <span>{streak > 1 ? `${streak} streak` : ''}</span>
+        <button
+          className="end touch-only"
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => (answers.length ? finish(answers) : onQuit())}
+        >
+          end
+        </button>
       </div>
 
       <div className="prompt">
         <RichText text={inst.prompt} />
       </div>
 
-      <InputComp key={seq} inst={inst} locked={!!feedback} onAnswer={onAnswer} onSkip={onSkip} />
+      <InputComp key={seq} inst={inst} locked={!!feedback} onAnswer={onAnswer} onSkip={onSkip} api={api} />
+
+      <TouchBar
+        q={inst.q}
+        api={api}
+        state={feedback?.kind === 'ok' ? 'correct' : feedback?.kind === 'bad' ? 'missed' : 'answering'}
+        onNext={() => next(answers)}
+      />
 
       <div className="feedback" aria-live="polite">
         {feedback?.kind === 'ok' && <span className="ok">✓ correct</span>}
@@ -163,7 +197,7 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
                 <RichText text={inst.explain} />
               </div>
             )}
-            <div className="hint">
+            <div className="hint desk-only">
               <kbd>enter</kbd> next
             </div>
           </>

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { withinTolerance } from '../engine/grade';
 import { evaluateGrid, refOf, colName, type CellValue, type Grid } from '../engine/sheet';
 import { SHEET_FUNCTION_HINT } from '../engine/functions';
-import type { InputProps } from './inputs';
+import { spliceAt, type InputProps } from './inputs';
 
 function show(v: CellValue | undefined, raw: string): string {
   if (!v) return raw;
@@ -16,12 +16,22 @@ function show(v: CellValue | undefined, raw: string): string {
   }
 }
 
-export function SheetInput({ inst, locked, onAnswer, onSkip }: InputProps) {
+export function SheetInput({ inst, locked, onAnswer, onSkip, api }: InputProps) {
   const spec = inst.q.sheet!;
   const given = inst.cells ?? {};
   const [grid, setGrid] = useState<Grid>(() => ({ ...given }));
   const [focus, setFocus] = useState(spec.answerCell);
   const refs = useRef<Record<string, HTMLInputElement | null>>({});
+  const caret = useRef<{ ref: string; pos: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const c = caret.current;
+    const el = c && refs.current[c.ref];
+    if (!c || !el) return;
+    el.focus();
+    el.setSelectionRange(c.pos, c.pos);
+    caret.current = null;
+  }, [grid]);
 
   const values = useMemo(() => evaluateGrid(grid), [grid]);
 
@@ -43,6 +53,19 @@ export function SheetInput({ inst, locked, onAnswer, onSkip }: InputProps) {
     onAnswer({ correct: ok, given: `${grid[spec.answerCell] ?? ''} → ${show(v, grid[spec.answerCell] ?? '')}` });
   };
 
+  api.current = {
+    submit,
+    skip: () => onSkip(grid[spec.answerCell] ?? ''),
+    insert: (text, back) => {
+      // given cells are read-only; type into the answer cell instead
+      const target = focus in given ? spec.answerCell : focus;
+      const { next, caret: pos } = spliceAt(refs.current[target], grid[target] ?? '', text, back);
+      caret.current = { ref: target, pos };
+      setGrid((g) => ({ ...g, [target]: next }));
+      if (target !== focus) setFocus(target);
+    },
+  };
+
   const focused = values[focus];
 
   return (
@@ -53,6 +76,7 @@ export function SheetInput({ inst, locked, onAnswer, onSkip }: InputProps) {
         {focused?.kind === 'num' && (grid[focus] ?? '').startsWith('=') && <span>= {Number(focused.value.toFixed(6))}</span>}
         {focused?.kind === 'error' && <span className="error-text">{focused.message}</span>}
       </div>
+      <div className="sheet-scroll">
       <table className="sheet" role="grid">
         <thead>
           <tr>
@@ -87,7 +111,10 @@ export function SheetInput({ inst, locked, onAnswer, onSkip }: InputProps) {
                       readOnly={isGiven || locked}
                       aria-label={ref}
                       spellCheck={false}
+                      enterKeyHint={ref === spec.answerCell ? 'go' : 'next'}
                       autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
                       onFocus={() => setFocus(ref)}
                       onChange={(e) => setGrid((g) => ({ ...g, [ref]: e.target.value }))}
                       onKeyDown={(e) => {
@@ -122,7 +149,8 @@ export function SheetInput({ inst, locked, onAnswer, onSkip }: InputProps) {
           ))}
         </tbody>
       </table>
-      <div className="symbols">
+      </div>
+      <div className="symbols desk-only">
         formulas start with = · {SHEET_FUNCTION_HINT} · <kbd>enter</kbd> in the green cell submits
       </div>
     </div>

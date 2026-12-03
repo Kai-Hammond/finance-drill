@@ -5,6 +5,7 @@ import { validateBank } from './data/validate';
 import { DrillScreen } from './components/DrillScreen';
 import { ResultsScreen } from './components/ResultsScreen';
 import { StartScreen } from './components/StartScreen';
+import { isTouch, keepKeyboard, KEEPER_ID } from './components/inputs';
 import {
   loadHistory,
   loadPrefs,
@@ -66,6 +67,8 @@ export default function App() {
 
   const start = useCallback(() => {
     if (!pool.length) return;
+    // on phones, open the keyboard inside this tap so the first answer box gets it
+    if (isTouch()) keepKeyboard();
     setRunId((n) => n + 1);
     setScreen('drill');
   }, [pool]);
@@ -107,13 +110,14 @@ export default function App() {
   const lastSession = history[history.length - 1];
 
   return (
-    <div className="app">
+    <div className={`app screen-${screen}`}>
+      <input id={KEEPER_ID} className="kb-keeper" aria-hidden="true" tabIndex={-1} inputMode="decimal" autoComplete="off" />
       <header className="topbar">
         <button className="brand" onClick={() => setScreen('start')} aria-label="Home">
           finance/drill<span className="cursor">_</span>
         </button>
         {screen === 'drill' ? (
-          <span>
+          <span className="desk-only">
             <kbd>enter</kbd> submit · <kbd>shift</kbd>+<kbd>enter</kbd> skip · <kbd>esc</kbd> end
           </span>
         ) : (
