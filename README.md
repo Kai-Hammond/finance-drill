@@ -16,9 +16,10 @@ randomised on every rep, so you practise the method, not the answer.
   question-count mode (10/20/40), difficulty filter, and answer-type filter.
 - **Three answer types**
   - **Numeric**: tolerance-based grading. Accepts `12.5`, `12.5%`, `$1,250`, `-3.2k`, or even `1250/1.1`.
-  - **Spreadsheet**: a small grid with A1 refs, ranges and finance functions
-    (`NPV IRR MIRR PMT PV FV RATE NPER SUM AVERAGE MIN MAX ROUND ABS SQRT LN EXP`, Excel sign
-    conventions). The highlighted cell is graded by its computed value.
+  - **Spreadsheet**: a small grid powered by [HyperFormula](https://hyperformula.handsontable.com),
+    an Excel-compatible formula engine (A1 and `$A$1` refs, ranges, ~400 Excel functions including
+    `NPV IRR MIRR XNPV XIRR PMT PV FV RATE NPER`). The highlighted cell is graded by its computed
+    value, so any correct method passes: built-in functions, manual discounting, helper columns.
   - **Formula**: type LaTeX with a live KaTeX preview. Graded by evaluating your formula and the
     reference formula at random test values, so equivalent forms pass
     (`\frac{C_1}{r-g}`, `C_1 (r-g)^{-1}` and `PV = C_{1}\cdot\frac{1}{r-g}` are all correct).
@@ -116,7 +117,7 @@ Each question:
 | `explain` | string | Optional worked solution shown after a miss. Supports placeholders. |
 | `source` | string | Where the question came from (textbook, chapter, page). |
 
-**Formula language** (answers, `derived`, placeholders, and spreadsheet cells): `+ - * / ^`,
+**Formula language** (answer keys, `derived` and placeholders; spreadsheet cells use real Excel syntax via HyperFormula): `+ - * / ^`,
 parentheses, postfix `%`, array constants `{a, b, c}`, and the functions listed above, plus
 answer-key helpers `NPV0(rate, cf0, cf1, ...)` (first flow at t=0), `PAYBACK(cfs...)`,
 `DPAYBACK(rate, cfs...)` and `EAA(rate, n, npv)`.
@@ -173,14 +174,20 @@ src/
     expr.ts           tokenizer, parser and evaluator for the formula language
     functions.ts      NPV, IRR, MIRR, PMT, PV, FV, RATE, NPER, payback, EAA, ...
     latex.ts          LaTeX → expression AST, equivalence check by sampling
-    sheet.ts          spreadsheet evaluation (refs, ranges, cycle detection)
+    sheet.ts          spreadsheet evaluation via HyperFormula
     template.ts       draws variables and fills prompts
     grade.ts          numeric parsing and tolerance checks
   data/               schema, validation, bundled + Google Drive loaders
   state/history.ts    localStorage history and preferences
   components/         start, drill, results screens, answer inputs, chart
-tests/                vitest: finance functions, engine, bank validation
+tests/                vitest: finance functions, engine, bank validation, sheet methods,
+                      and parity between answer-key functions and HyperFormula
 ```
+
+## Licensing note
+
+The spreadsheet engine, HyperFormula, is used under its free GPLv3 license (`licenseKey: 'gpl-v3'`).
+Distributing this app therefore means distributing it under GPLv3-compatible terms.
 
 ## Privacy and security
 
