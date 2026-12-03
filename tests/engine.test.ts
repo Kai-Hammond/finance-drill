@@ -24,6 +24,10 @@ describe('spreadsheet', () => {
     expect((v.B1 as { value: number }).value).toBeCloseTo(-49.587, 3);
     expect((v.B2 as { value: number }).value).toBeCloseTo(0.0639, 3);
   });
+  it('accepts absolute refs', () => {
+    const v = evaluateGrid({ A1: '2', B1: '=$A$1*A$1+$A1' });
+    expect((v.B1 as { value: number }).value).toBe(6);
+  });
   it('flags circular references', () => {
     const v = evaluateGrid({ A1: '=B1', B1: '=A1' });
     expect(v.A1.kind).toBe('error');

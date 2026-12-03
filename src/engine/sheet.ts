@@ -40,7 +40,9 @@ export function evaluateGrid(grid: Grid): Record<string, CellValue> {
     visiting.add(ref);
     let out: CellValue;
     try {
-      const node = parseExpr(raw.trim().slice(1), { cells: true });
+      // Absolute refs ($B$1, B$1, $B1) behave like plain refs: there is no fill-down here.
+      const src = raw.trim().slice(1).replace(/\$/g, '');
+      const node = parseExpr(src, { cells: true });
       const v = scalar(
         evaluate(node, {
           cell: (r) => {
