@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import type { Question, QuestionType } from "../data/schema";
-import type { SessionConfig } from "../state/history";
+import { useEffect, useMemo, useState } from 'react';
+import type { Question, QuestionType } from '../data/schema';
+import type { SessionConfig } from '../state/history';
 
 interface Props {
   topics: { topic: string; questions: Question[] }[];
@@ -13,27 +13,17 @@ interface Props {
 const TIMES = [60, 120, 300];
 const COUNTS = [10, 20, 40];
 const TYPES: { id: QuestionType; label: string }[] = [
-  { id: "numeric", label: "numeric" },
-  { id: "sheet", label: "spreadsheet" },
-  { id: "latex", label: "formula" },
-  { id: "short", label: "term" },
-  { id: "written", label: "written · ai" },
+  { id: 'numeric', label: 'numeric' },
+  { id: 'sheet', label: 'spreadsheet' },
+  { id: 'latex', label: 'formula' },
+  { id: 'short', label: 'term' },
+  { id: 'written', label: 'written · ai' },
 ];
-const DIFFS = ["any", "easy", "medium", "hard"];
+const DIFFS = ['any', 'easy', 'medium', 'hard'];
 
-function Check({
-  on,
-  label,
-  count,
-  onToggle,
-}: {
-  on: boolean;
-  label: string;
-  count?: number;
-  onToggle: () => void;
-}) {
+function Check({ on, label, count, onToggle }: { on: boolean; label: string; count?: number; onToggle: () => void }) {
   return (
-    <label className={`check ${on ? "on" : ""}`}>
+    <label className={`check ${on ? 'on' : ''}`}>
       <input type="checkbox" checked={on} onChange={onToggle} />
       <span className="box" />
       {label}
@@ -43,10 +33,10 @@ function Check({
 }
 
 /** Which topic groups are expanded: a per-browser convenience, so storage failures are ignored. */
-const OPEN_KEY = "finance-drill.open-topics.v1";
+const OPEN_KEY = 'finance-drill.open-topics.v1';
 function loadOpen(): string[] {
   try {
-    const v = JSON.parse(localStorage.getItem(OPEN_KEY) ?? "[]");
+    const v = JSON.parse(localStorage.getItem(OPEN_KEY) ?? '[]');
     return Array.isArray(v) ? v : [];
   } catch {
     return [];
@@ -60,20 +50,12 @@ function saveOpen(v: string[]) {
   }
 }
 
-export function StartScreen({
-  topics,
-  config,
-  setConfig,
-  poolSize,
-  onStart,
-}: Props) {
+export function StartScreen({ topics, config, setConfig, poolSize, onStart }: Props) {
   const tagsByTopic = useMemo(
     () =>
       topics.map((t) => {
         const counts = new Map<string, number>();
-        t.questions.forEach((q) =>
-          q.tags.forEach((tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1)),
-        );
+        t.questions.forEach((q) => q.tags.forEach((tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1)));
         return {
           topic: t.topic,
           questions: t.questions.length,
@@ -82,13 +64,9 @@ export function StartScreen({
       }),
     [topics],
   );
-  const allTags = useMemo(
-    () => [...new Set(tagsByTopic.flatMap((t) => t.tags.map(([tag]) => tag)))],
-    [tagsByTopic],
-  );
+  const allTags = useMemo(() => [...new Set(tagsByTopic.flatMap((t) => t.tags.map(([tag]) => tag)))], [tagsByTopic]);
 
-  const toggle = <T,>(list: T[], v: T) =>
-    list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
+  const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const [open, setOpenState] = useState<string[]>(loadOpen);
   const setOpen = (v: string[]) => {
@@ -102,22 +80,20 @@ export function StartScreen({
     const all = tags.every((t) => config.tags.includes(t));
     setConfig({
       ...config,
-      tags: all
-        ? config.tags.filter((t) => !tags.includes(t))
-        : [...new Set([...config.tags, ...tags])],
+      tags: all ? config.tags.filter((t) => !tags.includes(t)) : [...new Set([...config.tags, ...tags])],
     });
   };
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       const tgt = e.target as HTMLElement;
-      if (e.key === "Enter" && tgt.tagName !== "BUTTON" && poolSize > 0) {
+      if (e.key === 'Enter' && tgt.tagName !== 'BUTTON' && poolSize > 0) {
         e.preventDefault();
         onStart();
       }
     };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
   }, [onStart, poolSize]);
 
   return (
@@ -125,56 +101,39 @@ export function StartScreen({
       <section>
         <div className="section-label">
           topics
-          <button onClick={() => setConfig({ ...config, tags: allTags })}>
-            all
-          </button>
-          <button onClick={() => setConfig({ ...config, tags: [] })}>
-            none
-          </button>
-          <button
-            onClick={() =>
-              setOpen(allOpen ? [] : tagsByTopic.map((t) => t.topic))
-            }
-          >
-            {allOpen ? "collapse" : "expand"}
-          </button>
+          <button onClick={() => setConfig({ ...config, tags: allTags })}>all</button>
+          <button onClick={() => setConfig({ ...config, tags: [] })}>none</button>
+          <button onClick={() => setOpen(allOpen ? [] : tagsByTopic.map((t) => t.topic))}>{allOpen ? 'collapse' : 'expand'}</button>
         </div>
         {tagsByTopic.map((t) => {
           const names = t.tags.map(([tag]) => tag);
           const on = names.filter((tag) => config.tags.includes(tag)).length;
-          const state =
-            on === 0 ? "none" : on === names.length ? "all" : "some";
+          const state = on === 0 ? 'none' : on === names.length ? 'all' : 'some';
           const isOpen = open.includes(t.topic);
           return (
-            <div
-              key={t.topic}
-              className={`topic-group ${isOpen ? "open" : ""}`}
-            >
+            <div key={t.topic} className={`topic-group ${isOpen ? 'open' : ''}`}>
               <div className="topic-head">
                 <button
                   className="expander"
                   aria-expanded={isOpen}
-                  aria-label={`${isOpen ? "Collapse" : "Expand"} ${t.topic}`}
+                  aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${t.topic}`}
                   onClick={() => setOpen(toggle(open, t.topic))}
                 >
-                  {isOpen ? "−" : "+"}
+                  {isOpen ? '−' : '+'}
                 </button>
                 <label className={`check group-check ${state}`}>
                   <input
                     type="checkbox"
-                    checked={state === "all"}
+                    checked={state === 'all'}
                     ref={(el) => {
-                      if (el) el.indeterminate = state === "some";
+                      if (el) el.indeterminate = state === 'some';
                     }}
                     onChange={() => toggleGroup(names)}
                     aria-label={`Select all of ${t.topic}`}
                   />
                   <span className="box" />
                 </label>
-                <button
-                  className="topic-title"
-                  onClick={() => setOpen(toggle(open, t.topic))}
-                >
+                <button className="topic-title" onClick={() => setOpen(toggle(open, t.topic))}>
                   {t.topic.toLowerCase()}
                 </button>
                 <span className="count">
@@ -189,9 +148,7 @@ export function StartScreen({
                       on={config.tags.includes(tag)}
                       label={tag.toLowerCase()}
                       count={n}
-                      onToggle={() =>
-                        setConfig({ ...config, tags: toggle(config.tags, tag) })
-                      }
+                      onToggle={() => setConfig({ ...config, tags: toggle(config.tags, tag) })}
                     />
                   ))}
                 </div>
@@ -205,35 +162,19 @@ export function StartScreen({
         <div>
           <div className="section-label">mode</div>
           <div className="seg">
-            <button
-              className={config.mode === "time" ? "on" : ""}
-              onClick={() =>
-                setConfig({ ...config, mode: "time", amount: 120 })
-              }
-            >
+            <button className={config.mode === 'time' ? 'on' : ''} onClick={() => setConfig({ ...config, mode: 'time', amount: 120 })}>
               timed
             </button>
-            <button
-              className={config.mode === "count" ? "on" : ""}
-              onClick={() =>
-                setConfig({ ...config, mode: "count", amount: 20 })
-              }
-            >
+            <button className={config.mode === 'count' ? 'on' : ''} onClick={() => setConfig({ ...config, mode: 'count', amount: 20 })}>
               questions
             </button>
           </div>
         </div>
         <div>
-          <div className="section-label">
-            {config.mode === "time" ? "seconds" : "count"}
-          </div>
+          <div className="section-label">{config.mode === 'time' ? 'seconds' : 'count'}</div>
           <div className="seg">
-            {(config.mode === "time" ? TIMES : COUNTS).map((n) => (
-              <button
-                key={n}
-                className={config.amount === n ? "on" : ""}
-                onClick={() => setConfig({ ...config, amount: n })}
-              >
+            {(config.mode === 'time' ? TIMES : COUNTS).map((n) => (
+              <button key={n} className={config.amount === n ? 'on' : ''} onClick={() => setConfig({ ...config, amount: n })}>
                 {n}
               </button>
             ))}
@@ -245,11 +186,11 @@ export function StartScreen({
             {DIFFS.map((d, i) => (
               <button
                 key={d}
-                className={config.difficulty === i ? "on" : ""}
+                className={config.difficulty === i ? 'on' : ''}
                 onClick={() =>
                   setConfig({
                     ...config,
-                    difficulty: i as SessionConfig["difficulty"],
+                    difficulty: i as SessionConfig['difficulty'],
                   })
                 }
               >
@@ -266,9 +207,7 @@ export function StartScreen({
                 key={t.id}
                 on={config.types.includes(t.id)}
                 label={t.label}
-                onToggle={() =>
-                  setConfig({ ...config, types: toggle(config.types, t.id) })
-                }
+                onToggle={() => setConfig({ ...config, types: toggle(config.types, t.id) })}
               />
             ))}
           </div>
@@ -283,12 +222,12 @@ export function StartScreen({
           {poolSize > 0 ? (
             <>
               <span className="desk-only">
-                <kbd>enter</kbd> ·{" "}
+                <kbd>enter</kbd> ·{' '}
               </span>
               {poolSize} question templates
             </>
           ) : (
-            "nothing matches – pick a topic or loosen the filters"
+            'nothing matches – pick a topic or loosen the filters'
           )}
         </span>
       </div>
