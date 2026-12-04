@@ -66,7 +66,7 @@ export function NumericInput({ inst, locked, onAnswer, onSkip, api }: InputProps
           autoCapitalize="off"
           spellCheck={false}
           aria-label="Your answer"
-          placeholder={format === 'pct' ? '12.34' : ''}
+          placeholder={format === 'pct' ? 'percent' : ''}
           onChange={(e) => {
             setValue(e.target.value);
             setError('');

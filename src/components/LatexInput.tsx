@@ -82,7 +82,7 @@ export function LatexInput({ inst, locked, onAnswer, onSkip, api }: InputProps) 
           autoCapitalize="off"
           spellCheck={false}
           aria-label="LaTeX formula"
-          placeholder="\frac{C_1}{r-g}"
+          placeholder="type a formula"
           onChange={(e) => {
             setValue(e.target.value.replace(/\n/g, ' '));
             setTried(false);

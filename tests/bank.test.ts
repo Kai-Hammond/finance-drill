@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { BankFile } from '../src/data/schema';
-import { validateBank } from '../src/data/validate';
+import { promptLeaksAnswer, validateBank } from '../src/data/validate';
 import { instantiate } from '../src/engine/template';
 import { latexEquivalent } from '../src/engine/latex';
 import { shortMatches } from '../src/engine/text';
@@ -40,4 +40,15 @@ describe.each(files)('%s', (file) => {
       }
     });
   }
+});
+
+describe('answer leaks', () => {
+  it('flags a short answer that appears in the prompt', () => {
+    expect(promptLeaksAnswer({ type: 'short', prompt: 'What is the Internal Rate of Return called?', answer: 'internal rate of return' })).toBe(true);
+    expect(promptLeaksAnswer({ type: 'short', prompt: 'The discount rate that sets NPV to zero?', answer: 'IRR' })).toBe(false);
+  });
+  it('flags a LaTeX answer written out in the prompt', () => {
+    expect(promptLeaksAnswer({ type: 'latex', prompt: 'Write \\(\\frac{C_1}{r-g}\\) for a growing perpetuity.', answer: '\\frac{C_1}{r - g}' })).toBe(true);
+    expect(promptLeaksAnswer({ type: 'latex', prompt: 'Write the growing perpetuity PV with \\(C_1\\), \\(r\\), \\(g\\).', answer: '\\frac{C_1}{r-g}' })).toBe(false);
+  });
 });
