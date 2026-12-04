@@ -89,6 +89,8 @@ npm run preview   # serve the production build
 | --- | --- | --- |
 | `VITE_GOOGLE_CLIENT_ID` | No | OAuth 2.0 **Web** client ID for loading the bank from Google Drive. Without it the app uses the bundled seed bank and the footer shows "drive not configured". |
 | `VITE_DRIVE_BANK_PATH` | No | Drive folder holding the JSON files, as a path from My Drive. Default `Drill Bank`. |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | For the public bank | **Secret.** JSON key of a service account with view-only access to the Drill Bank folder. Used only by `/api/bank`. |
+| `DRIVE_BANK_FOLDER_ID` | For the public bank | Drive folder id of the Drill Bank (the part after `/folders/` in its URL). |
 | `GEMINI_API_KEY` | For written answers | **Secret.** Gemini API key, used only by the `/api/grade` serverless function. |
 | `ALLOWED_EMAILS` | For written answers | Comma-separated Google account(s) allowed to use the grader. Empty means nobody. |
 | `GEMINI_MODEL` | No | Model id. Default `gemini-3.1-flash-lite`. |
@@ -228,6 +230,22 @@ redraws; tighten the ranges if `npm test` reports it.
    *Authorized JavaScript origins* in Google Cloud Console. Sign-in fails with an
    `origin_mismatch` error until you do.
 
+### Public bank setup (no sign-in for visitors)
+
+`/api/bank` reads the Drill Bank folder on the server and serves the validated questions to every
+visitor, cached on Vercel's CDN for 60 seconds. The app loads it on open, so new files in the
+folder show up on every device within about a minute. Without these variables the app falls back
+to the per-user Drive sign-in loader above.
+
+1. Google Cloud → IAM & Admin → **Service accounts** → create one (no project roles needed), then
+   **Keys → Add key → JSON**.
+2. Share the Drill Bank folder with the service account's email as **Viewer**. It can read that
+   folder and nothing else in your Drive.
+3. In Vercel add `GOOGLE_SERVICE_ACCOUNT_JSON` (paste the whole key file, mark Sensitive) and
+   `DRIVE_BANK_FOLDER_ID`. Delete the downloaded key file.
+
+Anything in the Drill Bank folder becomes readable by anyone with the site link.
+
 ### AI grading setup (written answers)
 
 1. Create a key at [Google AI Studio → API keys](https://aistudio.google.com/apikey). The free
@@ -251,6 +269,8 @@ How the endpoint is protected, since the repo and site are public:
 
 ```
 api/grade.ts          Vercel Function entry for POST /api/grade
+api/bank.ts           Vercel Function entry for GET /api/bank
+server/bank.ts        public bank: service-account token, Drive folder read, validation
 server/grade.ts       grader: token check, allowlist, rate limit, Gemini call
 bank/                 question bank JSON (bundled seed; mirror of the Drive folder)
 docs/screenshots/     README images
@@ -280,7 +300,9 @@ tests/                vitest: finance functions, engine, bank validation, sheet 
 ## Privacy and security
 
 - Read-only Drive scope; the app never writes to Drive. The token is held in memory only.
-- One backend route, `/api/grade`, used only for written answers. It forwards the question,
+- `/api/bank` serves the questions in the Drill Bank folder to anyone. The service-account key
+  stays on the server and can only read that folder.
+- `/api/grade`, used only for written answers. It forwards the question,
   model answer, key points and your answer to the Gemini API, and stores nothing.
 - No analytics or other third-party calls besides Google sign-in, the Drive API and Gemini.
 - History, preferences and the cached bank live in your browser's `localStorage`.
