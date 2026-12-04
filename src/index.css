@@ -382,6 +382,77 @@ kbd {
   margin-right: 10px;
 }
 
+/* short + written */
+.text-row {
+  max-width: 520px;
+}
+.flash-partial .answer-row,
+.flash-partial .latex-box {
+  border-color: var(--warn);
+}
+.feedback .warn {
+  color: var(--warn);
+}
+.written-box textarea {
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+.written-box.busy {
+  border-color: var(--faint);
+}
+.written-status {
+  display: flex;
+  justify-content: space-between;
+  max-width: 640px;
+  color: var(--faint);
+  font-size: 12px;
+}
+.written-status .grading {
+  color: var(--dim);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.keypoints {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  max-width: 70ch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.keypoints li {
+  display: flex;
+  gap: 10px;
+}
+.keypoints .mark {
+  flex: none;
+  width: 1ch;
+}
+.keypoints .hit {
+  color: var(--text);
+}
+.keypoints .hit .mark {
+  color: var(--accent);
+}
+.keypoints .miss {
+  color: var(--dim);
+}
+.keypoints .miss .mark {
+  color: var(--bad);
+}
+.feedback .note {
+  color: var(--text);
+}
+.feedback .model .label {
+  color: var(--faint);
+}
+
 /* sheet */
 .sheet-wrap {
   display: flex;

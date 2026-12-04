@@ -6,6 +6,9 @@ import { keepKeyboard, type InputApi, type Response } from './inputs';
 import { LatexInput } from './LatexInput';
 import { NumericInput } from './NumericInput';
 import { SheetInput } from './SheetInput';
+import { ShortInput } from './ShortInput';
+import { WrittenInput } from './WrittenInput';
+import type { GradeResult } from '../engine/written';
 import { RichText } from './Tex';
 import { TouchBar } from './TouchBar';
 
@@ -16,7 +19,9 @@ interface Props {
   onQuit: () => void;
 }
 
-type Feedback = { kind: 'ok' } | { kind: 'bad'; skipped: boolean; given: string } | null;
+type Feedback = { kind: 'ok' } | { kind: 'bad'; skipped: boolean; given: string } | { kind: 'written'; grade: GradeResult } | null;
+
+const VERDICT = { correct: '✓ correct', partial: '~ partly', incorrect: '✗ not quite' } as const;
 
 const DIFF = ['', 'easy', 'medium', 'hard'];
 
@@ -27,6 +32,7 @@ function pick(pool: Question[], lastId?: string): Question {
 
 function expectedText(inst: Instance): string {
   if (inst.q.type === 'latex') return `\\(${inst.q.answer}\\)`;
+  if (inst.q.type === 'short' || inst.q.type === 'written') return inst.q.answer;
   return formatValue(inst.answer!, inst.q.format);
 }
 
@@ -92,7 +98,7 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
         return;
       }
       // keep the phone keyboard open while the answer box is swapped out
-      if (document.activeElement instanceof HTMLInputElement) keepKeyboard();
+      if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement) keepKeyboard();
       setInst((cur) => instantiate(pick(pool, cur.q.id)));
       setFeedback(null);
       setSeq((s) => s + 1);
@@ -112,6 +118,7 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
       prompt: inst.prompt,
       given: r.given,
       expected: expectedText(inst),
+      ...(r.grade && { verdict: r.grade.verdict }),
     };
     const list = [...answers, rec];
     setAnswers(list);
@@ -120,7 +127,10 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
 
   const onAnswer = (r: Response) => {
     const list = record(r, false);
-    if (r.correct) {
+    if (r.grade) {
+      // written: always pause on the breakdown, even when correct
+      setFeedback({ kind: 'written', grade: r.grade });
+    } else if (r.correct) {
       setFeedback({ kind: 'ok' });
       setTimeout(() => next(list), 380);
     } else {
@@ -140,7 +150,7 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
         e.preventDefault();
         if (answers.length) finish(answers);
         else onQuit();
-      } else if (e.key === 'Enter' && feedback?.kind === 'bad') {
+      } else if (e.key === 'Enter' && (feedback?.kind === 'bad' || feedback?.kind === 'written')) {
         e.preventDefault();
         next(answers);
       }
@@ -153,8 +163,16 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
   let streak = 0;
   for (let i = answers.length - 1; i >= 0 && answers[i].correct; i--) streak++;
 
-  const InputComp = inst.q.type === 'sheet' ? SheetInput : inst.q.type === 'latex' ? LatexInput : NumericInput;
-  const flash = feedback?.kind === 'ok' ? 'flash-ok' : feedback?.kind === 'bad' ? 'flash-bad' : '';
+  const InputComp = { sheet: SheetInput, latex: LatexInput, short: ShortInput, written: WrittenInput, numeric: NumericInput }[inst.q.type];
+  const verdict = feedback?.kind === 'written' ? feedback.grade.verdict : null;
+  const flash =
+    feedback?.kind === 'ok' || verdict === 'correct'
+      ? 'flash-ok'
+      : verdict === 'partial'
+        ? 'flash-partial'
+        : feedback?.kind === 'bad' || verdict === 'incorrect'
+          ? 'flash-bad'
+          : '';
 
   return (
     <main className={`drill ${flash}`}>
@@ -184,12 +202,43 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
       <TouchBar
         q={inst.q}
         api={api}
-        state={feedback?.kind === 'ok' ? 'correct' : feedback?.kind === 'bad' ? 'missed' : 'answering'}
+        state={feedback?.kind === 'ok' ? 'correct' : feedback ? 'missed' : 'answering'}
         onNext={() => next(answers)}
       />
 
       <div className="feedback" aria-live="polite">
         {feedback?.kind === 'ok' && <span className="ok">✓ correct</span>}
+        {feedback?.kind === 'written' && (
+          <>
+            <span className={feedback.grade.verdict === 'correct' ? 'ok' : feedback.grade.verdict === 'partial' ? 'warn' : 'bad'}>
+              {VERDICT[feedback.grade.verdict]}
+            </span>
+            <span> · {feedback.grade.hits.filter(Boolean).length}/{feedback.grade.hits.length} key points</span>
+            <ul className="keypoints">
+              {(inst.q.keyPoints ?? []).map((k, i) => (
+                <li key={i} className={feedback.grade.hits[i] ? 'hit' : 'miss'}>
+                  <span className="mark">{feedback.grade.hits[i] ? '✓' : '·'}</span>
+                  <RichText text={k} />
+                </li>
+              ))}
+            </ul>
+            {feedback.grade.note && <div className="explain note">{feedback.grade.note}</div>}
+            {feedback.grade.verdict !== 'correct' && (
+              <div className="explain model">
+                <span className="label">model answer </span>
+                <RichText text={inst.q.answer} />
+              </div>
+            )}
+            {inst.explain && feedback.grade.verdict !== 'correct' && (
+              <div className="explain">
+                <RichText text={inst.explain} />
+              </div>
+            )}
+            <div className="hint desk-only">
+              <kbd>enter</kbd> next
+            </div>
+          </>
+        )}
         {feedback?.kind === 'bad' && (
           <>
             <span className="bad">{feedback.skipped ? '↷ skipped' : '✗ not quite'}</span>

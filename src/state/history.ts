@@ -10,6 +10,8 @@ export interface AnswerRecord {
   prompt: string;
   given: string;
   expected: string;
+  /** written only: the AI verdict (partial counts as a miss in accuracy). */
+  verdict?: 'correct' | 'partial' | 'incorrect';
 }
 
 export interface SessionConfig {

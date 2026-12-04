@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { loadBundled, type LoadedTopic } from './data/bundled';
 import { cacheDriveBank, clearDriveCache, DRIVE_BANK_PATH, DRIVE_CLIENT_ID, loadFromDrive, readDriveCache } from './data/drive';
 import { validateBank } from './data/validate';
+import type { QuestionType } from './data/schema';
 import { DrillScreen } from './components/DrillScreen';
 import { ResultsScreen } from './components/ResultsScreen';
 import { StartScreen } from './components/StartScreen';
@@ -31,13 +32,18 @@ function initialBank(): { topics: LoadedTopic[]; source: Source } {
   return { topics: loadBundled(), source: { kind: 'bundled' } };
 }
 
-const DEFAULT_CONFIG: SessionConfig = { mode: 'time', amount: 120, difficulty: 0, tags: [], types: ['numeric', 'sheet', 'latex'] };
+const ALL_TYPES: QuestionType[] = ['numeric', 'sheet', 'latex', 'short', 'written'];
+const DEFAULT_CONFIG: SessionConfig = { mode: 'time', amount: 120, difficulty: 0, tags: [], types: ALL_TYPES };
+/** Saved prefs remember which types existed when they were saved, so new types start switched on. */
+const KNOWN_KEY = 'knownTypes';
 
 export default function App() {
   const [{ topics, source }, setBank] = useState(initialBank);
   const [screen, setScreen] = useState<Screen>('start');
   const [config, setConfigState] = useState<SessionConfig>(() => {
-    const prefs = loadPrefs(DEFAULT_CONFIG);
+    const prefs = loadPrefs(DEFAULT_CONFIG) as SessionConfig & { [KNOWN_KEY]?: QuestionType[] };
+    const known = prefs[KNOWN_KEY] ?? ['numeric', 'sheet', 'latex'];
+    prefs.types = [...prefs.types, ...ALL_TYPES.filter((t) => !known.includes(t) && !prefs.types.includes(t))];
     // first run: everything selected
     if (!prefs.tags.length) prefs.tags = [...new Set(topics.flatMap((t) => t.questions.flatMap((q) => q.tags)))];
     return prefs;
@@ -49,7 +55,7 @@ export default function App() {
 
   const setConfig = (c: SessionConfig) => {
     setConfigState(c);
-    savePrefs(c);
+    savePrefs({ ...c, [KNOWN_KEY]: ALL_TYPES });
   };
 
   const pool = useMemo(

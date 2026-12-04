@@ -16,6 +16,8 @@ const TYPES: { id: QuestionType; label: string }[] = [
   { id: 'numeric', label: 'numeric' },
   { id: 'sheet', label: 'spreadsheet' },
   { id: 'latex', label: 'formula' },
+  { id: 'short', label: 'term' },
+  { id: 'written', label: 'written · ai' },
 ];
 const DIFFS = ['any', 'easy', 'medium', 'hard'];
 

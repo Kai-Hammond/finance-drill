@@ -1,6 +1,7 @@
 import type { BankFile, Question } from './schema';
 
-const TYPES = new Set(['numeric', 'sheet', 'latex']);
+const TYPES = new Set(['numeric', 'sheet', 'latex', 'short', 'written']);
+const isStrList = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === 'string' && x.trim().length > 0);
 const FORMATS = new Set(['number', 'money', 'pct', 'years', 'ratio']);
 
 /**
@@ -30,6 +31,13 @@ export function validateBank(raw: unknown, fileName: string): { questions: Quest
       if (typeof q.source !== 'string') errs.push('source');
       if (q.format && !FORMATS.has(q.format)) errs.push('format');
       if (q.type === 'latex' && (!q.symbols || Object.keys(q.symbols).length === 0)) errs.push('symbols (latex)');
+      if (q.type === 'short' && q.accept !== undefined && !isStrList(q.accept)) errs.push('accept (list of strings)');
+      if (q.type === 'short' && typeof q.answer === 'string' && !q.answer.trim()) errs.push('answer (empty)');
+      if (q.type === 'written') {
+        if (!isStrList(q.keyPoints) || q.keyPoints!.length < 1 || q.keyPoints!.length > 6) errs.push('keyPoints (1-6 non-empty strings)');
+        if (typeof q.answer === 'string' && q.answer.trim().length < 10) errs.push('answer (model answer too short)');
+        if (q.vars || q.derived) errs.push('vars/derived (not allowed on written)');
+      }
       if (q.type === 'sheet') {
         const s = q.sheet;
         if (!s || !s.cols || !s.rows || !s.answerCell || !s.cells) errs.push('sheet');

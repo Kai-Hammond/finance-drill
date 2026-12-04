@@ -1,7 +1,8 @@
 # finance/drill
 
 Rapid-fire, keyboard-first drills for finance. One question on screen at a time, answered
-with a number, a mini spreadsheet, or a LaTeX formula, and graded instantly. Numbers are
+with a number, a mini spreadsheet, a LaTeX formula, a term, or a few written sentences, and graded
+instantly (written answers are graded by Gemini). Numbers are
 randomised on every rep, so you practise the method, not the answer.
 
 ![Start screen](docs/screenshots/start.png)
@@ -10,11 +11,13 @@ randomised on every rep, so you practise the method, not the answer.
 | --- | --- | --- |
 | ![Numeric drill](docs/screenshots/drill-numeric.png) | ![Spreadsheet drill](docs/screenshots/drill-sheet.png) | ![Formula drill](docs/screenshots/drill-formula.png) |
 
+![Written answer graded by Gemini](docs/screenshots/drill-written.png)
+
 ## Features
 
 - **Start screen**: topic checklist built from question tags, timed mode (60/120/300 s) or
   question-count mode (10/20/40), difficulty filter, and answer-type filter.
-- **Three answer types**
+- **Five answer types**
   - **Numeric**: tolerance-based grading. Accepts `12.5`, `12.5%`, `$1,250`, `-3.2k`, or even `1250/1.1`.
   - **Spreadsheet**: a small grid powered by [HyperFormula](https://hyperformula.handsontable.com),
     an Excel-compatible formula engine (A1 and `$A$1` refs, ranges, ~400 Excel functions including
@@ -23,6 +26,12 @@ randomised on every rep, so you practise the method, not the answer.
   - **Formula**: type LaTeX with a live KaTeX preview. Graded by evaluating your formula and the
     reference formula at random test values, so equivalent forms pass
     (`\frac{C_1}{r-g}`, `C_1 (r-g)^{-1}` and `PV = C_{1}\cdot\frac{1}{r-g}` are all correct).
+  - **Term**: a word or short phrase (`carried interest`, `IRR`), matched against the answer and a
+    list of accepted alternatives, ignoring case, punctuation and a leading "the". No AI.
+  - **Written (AI graded)**: a few sentences explaining a concept. Your answer is sent to a
+    serverless function that asks Gemini to compare it with the question's model answer and
+    2-4 key points. You see which key points you hit, a correct / partly / not quite verdict, a
+    one-line note on what you missed, and the model answer. Only "correct" counts toward accuracy.
 - **Scoring**: accuracy, correct answers per minute, average time, best streak, a breakdown by
   topic (weakest first), and the questions you missed with worked explanations.
 - **History** saved in `localStorage` with charts of accuracy and pace across sessions.
@@ -50,7 +59,7 @@ Add it to your home screen from Safari's share menu for a one-tap icon.
 
 | Key | Action |
 | --- | --- |
-| `enter` | start / submit / next after a miss / again |
+| `enter` | start / submit / next after a miss / again (written answers: submit for grading) |
 | `shift` + `enter` | skip the question (counts as a miss) |
 | `esc` | end the session (or go back to the menu) |
 | arrows | move between spreadsheet cells; `enter` moves down, and submits in the green cell |
@@ -61,8 +70,8 @@ Requires Node 20+.
 
 ```bash
 npm install
-cp .env.example .env    # optional: only needed for Google Drive loading
-npm run dev             # http://localhost:5173
+cp .env.example .env.local   # optional: Google Drive loading and AI grading
+npm run dev                  # http://localhost:5173 (also serves /api/grade locally)
 ```
 
 Other scripts:
@@ -80,11 +89,15 @@ npm run preview   # serve the production build
 | --- | --- | --- |
 | `VITE_GOOGLE_CLIENT_ID` | No | OAuth 2.0 **Web** client ID for loading the bank from Google Drive. Without it the app uses the bundled seed bank and the footer shows "drive not configured". |
 | `VITE_DRIVE_BANK_PATH` | No | Drive folder holding the JSON files, as a path from My Drive. Default `Drill Bank`. |
+| `GEMINI_API_KEY` | For written answers | **Secret.** Gemini API key, used only by the `/api/grade` serverless function. |
+| `ALLOWED_EMAILS` | For written answers | Comma-separated Google account(s) allowed to use the grader. Empty means nobody. |
+| `GEMINI_MODEL` | No | Model id. Default `gemini-3.1-flash-lite`. |
+| `GOOGLE_CLIENT_ID` | No | OAuth client the sign-in token must be issued to. Defaults to `VITE_GOOGLE_CLIENT_ID`. |
 
 `.env` is gitignored; only `.env.example` is committed. Note that any `VITE_` variable is
 compiled into the public JavaScript bundle. That is fine for an OAuth client ID, which Google
-treats as public, but **never put a client secret or API key in a `VITE_` variable**. This app
-needs neither.
+treats as public, but **never put a client secret or API key in a `VITE_` variable**. The
+Gemini key has no `VITE_` prefix on purpose: only the serverless function can read it.
 
 ### Google Drive setup
 
@@ -93,7 +106,9 @@ needs neither.
    *Authorized JavaScript origins* (for example `http://localhost:5173` and your Vercel URL).
    No redirect URI or client secret is needed: the app uses the Google Identity Services
    token flow entirely in the browser.
-3. On the OAuth consent screen, use the scope `https://www.googleapis.com/auth/drive.readonly`.
+3. On the OAuth consent screen, use the scopes `https://www.googleapis.com/auth/drive.readonly`
+   and `https://www.googleapis.com/auth/userinfo.email` (the grader uses the email to check
+   the allowlist).
    While the app is in *Testing*, add yourself as a test user.
 4. Put the client ID in `VITE_GOOGLE_CLIENT_ID`.
 5. In Drive, create a folder named `Drill Bank` at the top level of My Drive (or set
@@ -120,12 +135,14 @@ Each question:
 | --- | --- | --- |
 | `id` | string | Unique across the bank. |
 | `tags` | string[] | Topics; the start-screen checklist is built from these. |
-| `type` | `"numeric"` \| `"sheet"` \| `"latex"` | Picks the answer box. |
+| `type` | `"numeric"` \| `"sheet"` \| `"latex"` \| `"short"` \| `"written"` | Picks the answer box and grader. |
 | `difficulty` | 1 \| 2 \| 3 | easy / medium / hard. |
 | `prompt` | string | Template text. `{{expr}}` or `{{expr\|format}}` placeholders are filled from the variables. Inline math goes in `\( ... \)` (a bare `$` stays a dollar sign). |
 | `vars` | object | Random variables: `{ "min": 0.05, "max": 0.12, "step": 0.005 }` or `{ "choices": [3, 5, 7] }`. |
 | `derived` | object | Variables computed from others, in order, e.g. `{ "C0": "ROUND(CF*k, -2)" }`. |
-| `answer` | string | numeric/sheet: an expression in the formula language (see below). latex: the reference formula. |
+| `answer` | string | numeric/sheet: an expression in the formula language (see below). latex: the reference formula. short: the expected term. written: the model answer, 2-5 plain sentences. |
+| `accept` | string[] | short only, optional: other accepted answers (abbreviations, synonyms). |
+| `keyPoints` | string[] | written only: 2-4 self-contained points a full answer must make (1-6 allowed). The grader checks each one. |
 | `format` | `"money"` \| `"pct"` \| `"years"` \| `"ratio"` \| `"number"` | Display and input unit. `pct` answers are decimals (0.125); users type `12.5`. |
 | `tolerance` | `{ "abs"?: n, "rel"?: n }` | Optional. Correct if within `max(abs, rel × |answer|)`. Defaults per format: money ±$1 or 0.1%, pct ±0.06pp, years ±0.02, ratio ±0.006. |
 | `ignoreSign` | boolean | Optional. Accept either sign (handy for Excel-style `PMT`). |
@@ -159,6 +176,36 @@ Example:
 }
 ```
 
+Which type to use for a concept question: if the answer is one word, a name or a short fixed
+phrase, use `short` (free, instant, deterministic). Use `written` only when the answer is an
+explanation longer than a few words. Written questions don't use `vars`, `derived` or `format`.
+
+```json
+{
+  "id": "pec-gp-lp",
+  "tags": ["Fund structure"],
+  "type": "written",
+  "difficulty": 1,
+  "prompt": "What is the relationship between the GP and the LPs in a private equity fund?",
+  "answer": "A PE fund is a limited partnership. The GP manages the fund and makes the investment decisions; the LPs supply most of the capital and stay passive with limited liability. The GP earns a management fee and carried interest.",
+  "keyPoints": [
+    "The GP manages the fund and makes the investment decisions; the LPs are passive and supply most of the capital",
+    "LPs have limited liability; the GP has unlimited liability and a fiduciary duty",
+    "The GP is paid a management fee and carried interest, aligning incentives"
+  ],
+  "source": "PE/VC course, LEC1"
+}
+```
+
+```json
+{ "id": "pes-carry", "tags": ["Fees & carry"], "type": "short", "difficulty": 1,
+  "prompt": "What is the GP's share of the fund's profits called?",
+  "answer": "carried interest", "accept": ["carry", "promote"], "source": "PE/VC course, LEC2" }
+```
+
+Good key points are specific and checkable on their own ("LPs have limited liability"), not
+vague ("explains the structure").
+
 ### Adding questions
 
 1. Add questions to a file in `bank/` (or a new `bank/<topic>.json`).
@@ -181,9 +228,30 @@ redraws; tighten the ranges if `npm test` reports it.
    *Authorized JavaScript origins* in Google Cloud Console. Sign-in fails with an
    `origin_mismatch` error until you do.
 
+### AI grading setup (written answers)
+
+1. Create a key at [Google AI Studio → API keys](https://aistudio.google.com/apikey). The free
+   tier works; note that Google may use free-tier prompts to improve its models.
+2. In Vercel → the project → **Settings → Environment Variables**, add `GEMINI_API_KEY` (mark it
+   Sensitive) and `ALLOWED_EMAILS` (your Google account). Redeploy.
+3. Locally, put the same two values in `.env.local`; `npm run dev` serves `/api/grade` itself.
+
+How the endpoint is protected, since the repo and site are public:
+
+- The key lives only in the serverless function's environment, never in the bundle or the repo.
+- Each request carries the Google access token the app already uses for Drive. The function asks
+  Google to verify it, and requires that it was issued to this app's OAuth client and belongs to
+  a verified email in `ALLOWED_EMAILS`. Everyone else gets 401/403 before Gemini is called.
+- Per-account rate limit (20 a minute, 400 a day per server instance), input size caps (2,000
+  characters per answer) and Gemini's own project quotas bound the cost.
+- The student answer is fenced in the prompt and the output is forced into a JSON schema, so an
+  answer can't change the response format.
+
 ## Project structure
 
 ```
+api/grade.ts          Vercel Function entry for POST /api/grade
+server/grade.ts       grader: token check, allowlist, rate limit, Gemini call
 bank/                 question bank JSON (bundled seed; mirror of the Drive folder)
 docs/screenshots/     README images
 src/
@@ -194,6 +262,9 @@ src/
     sheet.ts          spreadsheet evaluation via HyperFormula
     template.ts       draws variables and fills prompts
     grade.ts          numeric parsing and tolerance checks
+    text.ts           short-answer normalising and matching
+    written.ts        request/response types shared with the grader
+    gradeClient.ts    browser call to /api/grade
   data/               schema, validation, bundled + Google Drive loaders
   state/history.ts    localStorage history and preferences
   components/         start, drill, results screens, answer inputs, touch bar, chart
@@ -209,5 +280,7 @@ tests/                vitest: finance functions, engine, bank validation, sheet 
 ## Privacy and security
 
 - Read-only Drive scope; the app never writes to Drive. The token is held in memory only.
-- No backend, analytics or third-party calls besides Google sign-in and the Drive API.
+- One backend route, `/api/grade`, used only for written answers. It forwards the question,
+  model answer, key points and your answer to the Gemini API, and stores nothing.
+- No analytics or other third-party calls besides Google sign-in, the Drive API and Gemini.
 - History, preferences and the cached bank live in your browser's `localStorage`.
