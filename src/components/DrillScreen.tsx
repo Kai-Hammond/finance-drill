@@ -59,7 +59,11 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
     const vv = window.visualViewport;
     if (!vv) return;
     const root = document.documentElement;
-    const update = () => root.style.setProperty('--kb', `${Math.max(0, window.innerHeight - vv.height - vv.offsetTop)}px`);
+    const update = () => {
+      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      root.style.setProperty('--kb', `${kb}px`);
+      root.toggleAttribute('data-kb-open', kb > 80);
+    };
     update();
     vv.addEventListener('resize', update);
     vv.addEventListener('scroll', update);
@@ -67,6 +71,7 @@ export function DrillScreen({ pool, config, onFinish, onQuit }: Props) {
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
       root.style.removeProperty('--kb');
+      root.removeAttribute('data-kb-open');
     };
   }, []);
 

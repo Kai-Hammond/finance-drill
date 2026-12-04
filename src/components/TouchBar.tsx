@@ -10,6 +10,9 @@ type Chip = { label: string; text: string; back?: number };
 
 const LATEX_CHIPS: Chip[] = [
   { label: 'a/b', text: '\\frac{}{}', back: 3 },
+  { label: '\\frac{', text: '\\frac{' },
+  { label: '{', text: '{' },
+  { label: '}', text: '}' },
   { label: 'x^', text: '^{}', back: 1 },
   { label: 'x_', text: '_{}', back: 1 },
   { label: '(', text: '(' },

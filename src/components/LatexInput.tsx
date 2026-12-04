@@ -6,7 +6,7 @@ import { texToHtml } from './texHtml';
 export function LatexInput({ inst, locked, onAnswer, onSkip, api }: InputProps) {
   const [value, setValue] = useState('');
   const [tried, setTried] = useState(false);
-  const ref = useRef<HTMLInputElement>(null);
+  const ref = useRef<HTMLTextAreaElement>(null);
   const caret = useRef<number | null>(null);
 
   // after a chip inserts text, put the caret where the chip asked (e.g. inside \frac{|}{})
@@ -23,7 +23,16 @@ export function LatexInput({ inst, locked, onAnswer, onSkip, api }: InputProps) 
     if (!locked) ref.current?.focus();
   }, [locked]);
 
-  const preview = useMemo(() => (value.trim() ? texToHtml(value, true) : null), [value]);
+  // grow the box downward so a long formula is always fully visible
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+
+  // inline mode (with \displaystyle) lets a long formula wrap at + − = instead of running off screen
+  const preview = useMemo(() => (value.trim() ? texToHtml(`\\displaystyle ${value}`) : null), [value]);
   const parseError = useMemo(() => {
     if (!value.trim()) return '';
     try {
@@ -61,8 +70,10 @@ export function LatexInput({ inst, locked, onAnswer, onSkip, api }: InputProps) 
   return (
     <div className="sheet-wrap">
       <div className="latex-box">
-        <input
+        <textarea
           ref={ref}
+          rows={1}
+          wrap="soft"
           value={value}
           readOnly={locked}
           enterKeyHint="go"
@@ -73,7 +84,7 @@ export function LatexInput({ inst, locked, onAnswer, onSkip, api }: InputProps) 
           aria-label="LaTeX formula"
           placeholder="\frac{C_1}{r-g}"
           onChange={(e) => {
-            setValue(e.target.value);
+            setValue(e.target.value.replace(/\n/g, ' '));
             setTried(false);
           }}
           onKeyDown={(e) => {

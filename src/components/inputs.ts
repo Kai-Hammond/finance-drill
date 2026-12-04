@@ -29,7 +29,7 @@ export interface InputProps {
  * Splice `text` into a field's value at its selection. Returns the new value and the caret
  * position to restore once React has re-rendered the controlled input.
  */
-export function spliceAt(el: HTMLInputElement | null, value: string, text: string, caretBack = 0): { next: string; caret: number } {
+export function spliceAt(el: HTMLInputElement | HTMLTextAreaElement | null, value: string, text: string, caretBack = 0): { next: string; caret: number } {
   const focused = !!el && document.activeElement === el;
   const start = focused ? (el.selectionStart ?? value.length) : value.length;
   const end = focused ? (el.selectionEnd ?? value.length) : value.length;
