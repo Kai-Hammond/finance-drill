@@ -48,7 +48,11 @@ describe('answer leaks', () => {
     expect(promptLeaksAnswer({ type: 'short', prompt: 'The discount rate that sets NPV to zero?', answer: 'IRR' })).toBe(false);
   });
   it('flags a LaTeX answer written out in the prompt', () => {
-    expect(promptLeaksAnswer({ type: 'latex', prompt: 'Write \\(\\frac{C_1}{r-g}\\) for a growing perpetuity.', answer: '\\frac{C_1}{r - g}' })).toBe(true);
-    expect(promptLeaksAnswer({ type: 'latex', prompt: 'Write the growing perpetuity PV with \\(C_1\\), \\(r\\), \\(g\\).', answer: '\\frac{C_1}{r-g}' })).toBe(false);
+    expect(promptLeaksAnswer({ type: 'latex', prompt: 'Write \\(\\frac{C_1}{r-g}\\) for a growing perpetuity.', answer: '\\frac{C_1}{r - g}' })).toBe(
+      true,
+    );
+    expect(
+      promptLeaksAnswer({ type: 'latex', prompt: 'Write the growing perpetuity PV with \\(C_1\\), \\(r\\), \\(g\\).', answer: '\\frac{C_1}{r-g}' }),
+    ).toBe(false);
   });
 });
