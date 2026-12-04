@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { latexEquivalent, parseLatex } from '../engine/latex';
+import { latexPlaceholder } from '../engine/placeholder';
 import { spliceAt, type InputProps } from './inputs';
 import { texToHtml } from './texHtml';
 
@@ -18,6 +19,7 @@ export function LatexInput({ inst, locked, onAnswer, onSkip, api }: InputProps) 
   }, [value]);
   const symbols = inst.q.symbols ?? {};
   const names = Object.keys(symbols);
+  const example = useMemo(() => latexPlaceholder(inst.q), [inst.q]);
 
   useEffect(() => {
     if (!locked) ref.current?.focus();
@@ -82,7 +84,7 @@ export function LatexInput({ inst, locked, onAnswer, onSkip, api }: InputProps) 
           autoCapitalize="off"
           spellCheck={false}
           aria-label="LaTeX formula"
-          placeholder="\frac{C_1}{r-g}"
+          placeholder={example}
           onChange={(e) => {
             setValue(e.target.value.replace(/\n/g, ' '));
             setTried(false);

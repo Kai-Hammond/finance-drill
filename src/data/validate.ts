@@ -1,8 +1,28 @@
 import type { BankFile, Question } from './schema';
+import { normalizeText } from '../engine/text';
 
 const TYPES = new Set(['numeric', 'sheet', 'latex', 'short', 'written']);
 const isStrList = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === 'string' && x.trim().length > 0);
 const FORMATS = new Set(['number', 'money', 'pct', 'years', 'ratio']);
+
+/** True when the prompt gives away the answer (a short term, or the whole LaTeX formula). */
+export function promptLeaksAnswer(q: Pick<Question, 'type' | 'prompt' | 'answer' | 'accept'>): boolean {
+  if (typeof q.prompt !== 'string' || typeof q.answer !== 'string') return false;
+  if (q.type === 'short') {
+    const prompt = ` ${normalizeText(q.prompt)} `;
+    const accept = isStrList(q.accept) ? (q.accept as string[]) : [];
+    return [q.answer, ...accept].some((a) => {
+      const n = normalizeText(a);
+      return n.length > 2 && prompt.includes(` ${n} `);
+    });
+  }
+  if (q.type === 'latex') {
+    const squash = (s: string) => s.replace(/\\[,;! ]|\s+/g, '');
+    const a = squash(q.answer);
+    return a.length > 3 && squash(q.prompt).includes(a);
+  }
+  return false;
+}
 
 /**
  * Light runtime validation so a malformed file from Drive can't crash a drill.
@@ -33,6 +53,7 @@ export function validateBank(raw: unknown, fileName: string): { questions: Quest
       if (q.type === 'latex' && (!q.symbols || Object.keys(q.symbols).length === 0)) errs.push('symbols (latex)');
       if (q.type === 'short' && q.accept !== undefined && !isStrList(q.accept)) errs.push('accept (list of strings)');
       if (q.type === 'short' && typeof q.answer === 'string' && !q.answer.trim()) errs.push('answer (empty)');
+      if (promptLeaksAnswer(q as Question)) errs.push('prompt gives away the answer');
       if (q.type === 'written') {
         if (!isStrList(q.keyPoints) || q.keyPoints!.length < 1 || q.keyPoints!.length > 6) errs.push('keyPoints (1-6 non-empty strings)');
         if (typeof q.answer === 'string' && q.answer.trim().length < 10) errs.push('answer (model answer too short)');
