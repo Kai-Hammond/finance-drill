@@ -1448,6 +1448,53 @@
         ]
       },
       "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-term-irr",
+      "tags": [
+        "IRR"
+      ],
+      "type": "short",
+      "difficulty": 1,
+      "prompt": "What is the discount rate that makes a project's NPV exactly zero called?",
+      "answer": "internal rate of return",
+      "accept": [
+        "IRR"
+      ],
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-term-pi",
+      "tags": [
+        "NPV"
+      ],
+      "type": "short",
+      "difficulty": 1,
+      "prompt": "What is the ratio of the present value of future cash flows to the initial investment called?",
+      "answer": "profitability index",
+      "accept": [
+        "PI",
+        "benefit-cost ratio",
+        "benefit cost ratio"
+      ],
+      "source": "Original sample question (seed bank)"
+    },
+    {
+      "id": "cb-written-npv-irr",
+      "tags": [
+        "IRR",
+        "NPV"
+      ],
+      "type": "written",
+      "difficulty": 2,
+      "prompt": "Why can NPV and IRR rank two mutually exclusive projects differently, and which rule should you follow?",
+      "answer": "The rankings can conflict when the projects differ in scale or in the timing of their cash flows, because IRR is a percentage return that ignores size and implicitly assumes cash flows are reinvested at the IRR, while NPV assumes reinvestment at the cost of capital. Follow NPV, because it measures the dollar value each project adds for shareholders.",
+      "keyPoints": [
+        "Conflicts arise from differences in project scale (size of the investment)",
+        "Conflicts arise from differences in the timing of cash flows / the reinvestment rate assumption (IRR assumes reinvestment at the IRR, NPV at the cost of capital)",
+        "Use NPV, because it measures the value added in dollars"
+      ],
+      "source": "Original sample question (seed bank)"
     }
   ]
 }

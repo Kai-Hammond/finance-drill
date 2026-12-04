@@ -1,7 +1,11 @@
 /**
  * Question bank schema. One JSON file per topic; see README "Question schema".
  */
-export type QuestionType = 'numeric' | 'sheet' | 'latex';
+/**
+ * numeric / sheet / latex / short are graded in the browser.
+ * written is graded by Gemini through the /api/grade serverless function.
+ */
+export type QuestionType = 'numeric' | 'sheet' | 'latex' | 'short' | 'written';
 export type Difficulty = 1 | 2 | 3;
 export type AnswerFormat = 'number' | 'money' | 'pct' | 'years' | 'ratio';
 
@@ -39,6 +43,8 @@ export interface Question {
   /**
    * numeric / sheet: an expression in the formula language (vars, NPV, IRR, {a,b} arrays...).
    * latex: the reference formula in LaTeX.
+   * short: the expected word or phrase.
+   * written: a model answer (2-5 sentences) the grader compares against.
    */
   answer: string;
   format?: AnswerFormat;
@@ -48,6 +54,10 @@ export interface Question {
   /** latex only: symbols the user may use and the range used to test equivalence. */
   symbols?: Record<string, [number, number]>;
   sheet?: SheetSpec;
+  /** short only: other accepted answers (synonyms, abbreviations, spellings). */
+  accept?: string[];
+  /** written only: 1-6 self-contained points a full answer must cover (the rubric). */
+  keyPoints?: string[];
   /** Short worked explanation shown after a miss. Supports placeholders. */
   explain?: string;
   source: string;

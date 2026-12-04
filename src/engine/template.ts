@@ -62,7 +62,7 @@ export function instantiate(q: Question): Instance {
     for (const [k, expr] of Object.entries(q.derived ?? {})) vars[k] = evalNumber(expr, { vars });
 
     let answer: number | undefined;
-    if (q.type !== 'latex') {
+    if (q.type === 'numeric' || q.type === 'sheet') {
       answer = evalNumber(q.answer, { vars });
       if (!Number.isFinite(answer)) continue;
     }

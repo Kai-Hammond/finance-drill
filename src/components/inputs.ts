@@ -1,9 +1,12 @@
 import type { MutableRefObject } from 'react';
 import type { Instance } from '../engine/template';
+import type { GradeResult } from '../engine/written';
 
 export interface Response {
   correct: boolean;
   given: string;
+  /** written only: the AI grader's breakdown. */
+  grade?: GradeResult;
 }
 
 /** Imperative handle each answer input exposes, so on-screen (touch) controls can drive it. */

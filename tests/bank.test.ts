@@ -9,6 +9,7 @@ import type { BankFile } from '../src/data/schema';
 import { validateBank } from '../src/data/validate';
 import { instantiate } from '../src/engine/template';
 import { latexEquivalent } from '../src/engine/latex';
+import { shortMatches } from '../src/engine/text';
 
 const dir = join(__dirname, '..', 'bank');
 const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
@@ -29,6 +30,10 @@ describe.each(files)('%s', (file) => {
         expect(inst.prompt).not.toMatch(/\{\{|NaN|undefined/);
         if (q.type === 'latex') {
           expect(latexEquivalent(q.answer, q.answer, q.symbols!)).toBe(true);
+        } else if (q.type === 'short') {
+          expect(shortMatches(q.answer, q.answer, q.accept)).toBe(true);
+        } else if (q.type === 'written') {
+          expect(q.keyPoints!.length).toBeGreaterThan(0);
         } else {
           expect(Number.isFinite(inst.answer)).toBe(true);
         }
