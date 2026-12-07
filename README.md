@@ -213,6 +213,10 @@ vague ("explains the structure").
 1. Add questions to a file in `bank/` (or a new `bank/<topic>.json`).
 2. Run `npm test`. It draws 200 random instances of every question and fails on anything that
    doesn't evaluate, leaves a placeholder unfilled, or has a LaTeX key that doesn't parse.
+   `tests/no-leak.test.ts` also fails if anything shown before answering gives the answer away:
+   a prompt that contains the formula or term, a pre-filled answer cell, or an answer-box
+   placeholder that matches. To check files that only live in Drive, download them to a folder
+   and run `LEAK_BANK_DIR=/path/to/folder npx vitest run tests/no-leak.test.ts`.
 3. Copy the file into the Drive `Drill Bank` folder (or commit it so it ships as the bundled
    fallback).
 
