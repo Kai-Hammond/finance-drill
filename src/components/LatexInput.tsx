@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { latexEquivalent, parseLatex } from '../engine/latex';
+import { latexPlaceholder } from '../engine/placeholder';
 import { spliceAt, type InputProps } from './inputs';
 import { texToHtml } from './texHtml';
-import { PLACEHOLDERS } from './placeholders';
 
 export function LatexInput({ inst, locked, onAnswer, onSkip, api }: InputProps) {
   const [value, setValue] = useState('');
@@ -20,6 +20,7 @@ export function LatexInput({ inst, locked, onAnswer, onSkip, api }: InputProps) 
   const symbols = inst.q.symbols ?? {};
   // sorted so the list's order can't hint at where each symbol goes in the answer
   const names = Object.keys(symbols).sort((a, b) => a.localeCompare(b));
+  const example = useMemo(() => latexPlaceholder(inst.q), [inst.q]);
 
   useEffect(() => {
     if (!locked) ref.current?.focus();
@@ -84,7 +85,7 @@ export function LatexInput({ inst, locked, onAnswer, onSkip, api }: InputProps) 
           autoCapitalize="off"
           spellCheck={false}
           aria-label="LaTeX formula"
-          placeholder={PLACEHOLDERS.latex}
+          placeholder={example && `e.g. ${example}`}
           onChange={(e) => {
             setValue(e.target.value.replace(/\n/g, ' '));
             setTried(false);

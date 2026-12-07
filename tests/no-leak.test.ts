@@ -7,7 +7,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { BankFile, Question } from '../src/data/schema';
-import { PLACEHOLDERS } from '../src/components/placeholders';
+import { latexPlaceholder, shortPlaceholder } from '../src/engine/placeholder';
+import { validateBank } from '../src/data/validate';
 import { instantiate, formatValue } from '../src/engine/template';
 import { latexEquivalent } from '../src/engine/latex';
 import { normalizeText } from '../src/engine/text';
@@ -24,24 +25,22 @@ const mentions = (text: string, term: string) => {
 
 function leaks(q: Question): string[] {
   const found: string[] = [];
-  const placeholders = Object.values(PLACEHOLDERS) as string[];
 
   if (q.type === 'latex') {
-    for (const p of placeholders) {
-      const bare = p.replace(/^e\.g\.\s*/, '');
-      let same = squash(bare) === squash(q.answer);
-      try {
-        same ||= latexEquivalent(bare, q.answer, q.symbols ?? {});
-      } catch {
-        /* placeholder uses symbols this question doesn't have: can't be its answer */
-      }
-      if (same) found.push(`placeholder "${p}" is the answer`);
+    const ex = latexPlaceholder(q);
+    let same = !!ex && squash(ex) === squash(q.answer);
+    try {
+      same ||= !!ex && latexEquivalent(ex, q.answer, q.symbols ?? {});
+    } catch {
+      /* the example uses symbols this question doesn't have: can't be its answer */
     }
+    if (same) found.push(`placeholder "${ex}" is the answer`);
     if (squash(q.prompt).includes(squash(q.answer))) found.push('prompt contains the answer formula');
   }
 
   if (q.type === 'short') {
-    for (const p of placeholders) if ([q.answer, ...(q.accept ?? [])].some((a) => normalizeText(a) === normalizeText(p))) found.push(`placeholder "${p}" is an accepted answer`);
+    const ex = shortPlaceholder(q);
+    if ([q.answer, ...(q.accept ?? [])].some((a) => normalizeText(a) === normalizeText(ex))) found.push(`placeholder "${ex}" is an accepted answer`);
     for (const a of [q.answer, ...(q.accept ?? [])]) if (mentions(q.prompt, a)) found.push(`prompt contains accepted answer "${a}"`);
   }
 
@@ -67,14 +66,11 @@ function leaks(q: Question): string[] {
   return found;
 }
 
-describe('answer-box placeholders', () => {
-  it('only show syntax, never a finance formula or value', () => {
-    expect(PLACEHOLDERS.latex).not.toMatch(/C_|r\s*-\s*g|\(1\s*\+\s*r\)/);
-  });
-});
-
 describe.each(files)('%s gives nothing away before answering', (file) => {
   const bank = JSON.parse(readFileSync(join(dir, file), 'utf8')) as BankFile;
+  it('passes the app validator (which also rejects prompts that give the answer away)', () => {
+    expect(validateBank(bank, file).problems).toEqual([]);
+  });
   for (const q of bank.questions) {
     it(q.id, () => {
       expect(leaks(q)).toEqual([]);
