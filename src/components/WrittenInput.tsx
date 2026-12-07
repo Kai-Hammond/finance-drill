@@ -3,6 +3,7 @@ import { preloadGis } from '../data/drive';
 import { gradeWritten } from '../engine/gradeClient';
 import { LIMITS } from '../engine/written';
 import { spliceAt, type InputProps } from './inputs';
+import { PLACEHOLDERS } from './placeholders';
 
 /** A few sentences, graded by Gemini through /api/grade against the model answer and key points. */
 export function WrittenInput({ inst, locked, onAnswer, onSkip, api }: InputProps) {
@@ -81,7 +82,7 @@ export function WrittenInput({ inst, locked, onAnswer, onSkip, api }: InputProps
           autoCapitalize="sentences"
           spellCheck
           aria-label="Your answer"
-          placeholder="explain in a few sentences…"
+          placeholder={PLACEHOLDERS.written}
           onChange={(e) => {
             setValue(e.target.value.replace(/\n/g, ' '));
             setError('');

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { shortMatches } from '../engine/text';
 import { spliceAt, type InputProps } from './inputs';
+import { PLACEHOLDERS } from './placeholders';
 
 /** A word or short phrase, graded in the browser against `answer` + `accept` (no AI). */
 export function ShortInput({ inst, locked, onAnswer, onSkip, api }: InputProps) {
@@ -46,7 +47,7 @@ export function ShortInput({ inst, locked, onAnswer, onSkip, api }: InputProps) 
         autoCapitalize="off"
         spellCheck={false}
         aria-label="Your answer"
-        placeholder="term"
+        placeholder={PLACEHOLDERS.short}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
           if (locked) return;

@@ -40,7 +40,9 @@ const SHEET_CHIPS: Chip[] = [
 
 function chipsFor(q: Question): Chip[] {
   if (q.type === 'latex') {
-    const syms = Object.keys(q.symbols ?? {}).map((s) => ({ label: s, text: s.startsWith('\\') ? `${s} ` : s }));
+    const syms = Object.keys(q.symbols ?? {})
+      .sort((a, b) => a.localeCompare(b)) // same order as the desktop list, so it can't hint at the answer
+      .map((s) => ({ label: s, text: s.startsWith('\\') ? `${s} ` : s }));
     return [...syms, ...LATEX_CHIPS];
   }
   if (q.type === 'sheet') return SHEET_CHIPS;

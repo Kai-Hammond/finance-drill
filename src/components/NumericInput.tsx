@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { parseNumericInput, withinTolerance } from '../engine/grade';
 import { spliceAt, type InputProps } from './inputs';
+import { PLACEHOLDERS } from './placeholders';
 
 const UNITS: Record<string, string> = { pct: '%', money: '$', years: 'yrs', ratio: '×', number: '' };
 
@@ -66,7 +67,7 @@ export function NumericInput({ inst, locked, onAnswer, onSkip, api }: InputProps
           autoCapitalize="off"
           spellCheck={false}
           aria-label="Your answer"
-          placeholder={format === 'pct' ? '12.34' : ''}
+          placeholder={format === 'pct' ? PLACEHOLDERS.pct : PLACEHOLDERS.numeric}
           onChange={(e) => {
             setValue(e.target.value);
             setError('');
